@@ -1,0 +1,44 @@
+import Home from "../pages/Home"
+import Menu from "../pages/Menu"
+import ServiceMore from "../pages/ServiceMore"
+import Services from "../pages/Services"
+import Settings from "../pages/Settings"
+
+export const paths = {
+    home: "/",
+    setting: '/settings',
+    menu: "/menu",
+    services: "/services",
+    serviceSingle: "/services/:id",
+    notofund: "*"
+}
+
+
+
+export const RoutesList = [
+    {
+        id: 1,
+        path: paths.home,
+        element: <Home/>
+    },
+    {
+        id: 2,
+        path: paths.setting,
+        element: <Settings/>
+    },
+    {
+        id: 3,
+        path: paths.menu,
+        element: <Menu/>
+    },
+    {
+        id: 4,
+        path: paths.services,
+        element: <Services/>
+    },
+    {
+        id: 5,
+        path: paths.serviceSingle,
+        element: <ServiceMore/>
+    }
+]
