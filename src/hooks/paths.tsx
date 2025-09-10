@@ -3,6 +3,7 @@ import Menu from "../pages/Menu"
 import ServiceMore from "../pages/ServiceMore"
 import Services from "../pages/Services"
 import Settings from "../pages/Settings"
+import NotFound from "../pages/NotFound"
 
 export const paths = {
     home: "/",
@@ -11,7 +12,7 @@ export const paths = {
     store: "/store",
     services: "/services",
     serviceSingle: "/services/:id",
-    notofund: "*"
+    notfound: "*"
 }
 
 
@@ -46,5 +47,12 @@ export const RoutesList = [
         id: 6,
         path: paths.store,
         element: <Menu/>
+    },
+    {
+        id: 7,
+        path: paths.notfound,
+        element: <NotFound/>
+    
     }
+
 ]
