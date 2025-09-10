@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { YMaps, Map, Placemark } from "react-yandex-maps";
 import "../index.css";
-import { BookX, Box, Currency, Search } from "lucide-react";
+import { BookX, Currency, Search } from "lucide-react";
+import Footer from "../module/footer";
 
 const Home = () => {
-    const [coords, setCoords] = useState([41.3111, 69.2797]);
+    const [coords, setCoords] = useState<number[]>([]);
     const [mapCenter, setMapCenter] = useState([41.3111, 69.2797]);
+    const [zoom, setZoom] = useState(12);
     const [search, setSearch] = useState("")
     const [loading, setLoading] = useState(false)
 
@@ -28,7 +30,7 @@ const Home = () => {
     }, []);
 
     return (
-        <div className="w-screen h-screen relative overflow-hidden">
+        <div className="w-screen h-screen relative overflow-hidden pb-20">
             {/* Navbar */}
             <nav className="bg-white/50 backdrop-blur-md flex justify-between p-2  absolute top-2 left-2 right-2 rounded-xl shadow-lg z-10">
                 <div>
@@ -67,48 +69,63 @@ const Home = () => {
             <div className="absolute top-0 bottom-0 left-0 right-0">
                 <YMaps>
                     <Map
-                        state={{ center: mapCenter, zoom: 12 }}
+                        state={{ 
+                            center: mapCenter, 
+                            zoom: zoom,
+                            behaviors: ['default', 'scrollZoom']
+                        }}
+                        options={{
+                            duration: 1000
+                        }}
                         width="100%"
                         height="100%"
                     >
-                        <Placemark
-                            options={{
-                                iconLayout: "default#image",
-                                iconImageHref:"/location-from.png",
-                                iconImageSize: [40,40],
-                                iconImageOffset: [-20, -40],
-                            }}
-                            geometry={coords}
-                        />
+                        {coords.length > 0 && (
+                            <Placemark
+                                options={{
+                                    iconLayout: "default#image",
+                                    iconImageHref:"/location-from.svg",
+                                    iconImageSize: [40,40],
+                                    iconImageOffset: [-20, -40],
+                                }}
+                                geometry={coords}
+                            />
+                        )}
                     </Map>
                 </YMaps>
             </div>
 
-            {/* Footer */}
-            <footer className="bg-white/50 backdrop-blur-md flex justify-between absolute bottom-1 left-1 right-1 rounded-xl shadow-lg z-10">
-<button 
-  id="center" 
-  onClick={() => setMapCenter(coords)}
-  className="absolute bg-white cursor-pointer rounded-full p-2 right-6 bottom-23 shadow-md shadow-[#4b4b4b] group"
->
-  <Currency
-    width={30}
-    height={30}
-    className="duration-300 transform group-hover:rotate-y-180"
-  />
-</button>
-                {["Home", "Search", "Profile", "Settings"].map((label, idx) => (
-                    <div
-                        key={idx}
-                        className="p-2 cursor-pointer flex flex-col items-center justify-center w-1/4"
-                    >
-                        <button className="w-10 h-10 bg-white rounded-full shadow">
-                            Go
-                        </button>
-                        <p className="text-sm mt-1">{label}</p>
-                    </div>
-                ))}
-            </footer>
+            {/* Center Location Button */}
+            <button 
+              id="center" 
+              onClick={() => {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                      const newCoords = [
+                        position.coords.latitude,
+                        position.coords.longitude,
+                      ];
+                      setCoords(newCoords);
+                      setMapCenter(newCoords);
+                      setZoom(16);
+                    },
+                    (error) => {
+                      console.log("Geolocation error:", error);
+                    }
+                  );
+                }
+              }}
+              className="absolute bg-white cursor-pointer rounded-full p-2 right-6 bottom-24 shadow-md shadow-[#4b4b4b] group z-10"
+            >
+              <Currency
+                width={30}
+                height={30}
+                className="duration-300 transform group-hover:rotate-y-180"
+              />
+            </button>
+
+            <Footer />
         </div>
     );
 };
