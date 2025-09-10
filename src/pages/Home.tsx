@@ -10,26 +10,24 @@ const Home = () => {
     const [zoom, setZoom] = useState(12);
     const [search, setSearch] = useState("")
     const [loading, setLoading] = useState(false)
-    const mapRef = useRef(null);
 
-
-    useEffect(() => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const newCoords = [
-                        position.coords.latitude,
-                        position.coords.longitude,
-                    ];
-                    setCoords(newCoords);
-                    setMapCenter(newCoords);
-                },
-                (error) => {
-                    console.log("Geolocation error:", error);
-                }
-            );
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const newCoords = [
+            position.coords.latitude,
+            position.coords.longitude,
+          ];
+          setCoords(newCoords);
+          setMapCenter(newCoords);
+        },
+        (error) => {
+          console.log("Geolocation error:", error);
         }
-    }, []);
+      );
+    }
+  }, []);
 
     return (
         <div className="w-screen h-screen relative overflow-hidden pb-20">
@@ -47,9 +45,9 @@ const Home = () => {
                     className="p-2 relative rounded-[20px] border-0 outline-0 flex-1"
                     placeholder="Qidirish..."
                 />
-                <button className="absolute top-4 right-2"><Search/></button>
+                <button className="absolute top-3 right-2"><Search/></button>
                 </div>
-            <div className={`bg-white rounded-2xl border-[1px] border-[#ECECEC] shadow-[#8f8f8f] z-50 shadow-md top-15 right-22 left-22 absolute ${search ? "" : "hidden"} `}>
+            <div className={`bg-white rounded-2xl border-[1px] border-[#ECECEC] shadow-[#8f8f8f] shadow-md top-15 right-22 left-22 absolute ${search ? "" : "hidden"} `}>
                 {loading ? (
                     <div className="p-4">
                         <div className="flex justify-center">
@@ -71,8 +69,6 @@ const Home = () => {
             <div className="absolute top-0 bottom-0 left-0 right-0">
                 <YMaps>
                     <Map
-                    // @ts-ignore
-                        instanceRef={mapRef}
                         state={{ 
                             center: mapCenter, 
                             zoom: zoom,
@@ -100,55 +96,38 @@ const Home = () => {
             </div>
 
             {/* Center Location Button */}
-           <button 
-  id="center" 
-  onClick={() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const newCoords = [
-            position.coords.latitude,
-            position.coords.longitude,
-          ];
+            <button 
+              id="center" 
+              onClick={() => {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                      const newCoords = [
+                        position.coords.latitude,
+                        position.coords.longitude,
+                      ];
+                      setCoords(newCoords);
+                      setMapCenter(newCoords);
+                      setZoom(16);
+                    },
+                    (error) => {
+                      console.log("Geolocation error:", error);
+                    }
+                  );
+                }
+              }}
+              className="absolute bg-white cursor-pointer rounded-full p-2 right-6 bottom-24 shadow-md shadow-[#4b4b4b] group z-10"
+            >
+              <Currency
+                width={30}
+                height={30}
+                className="duration-300 transform group-hover:rotate-y-180"
+              />
+            </button>
 
-          // smooth animatsiya
-          if (mapRef.current) {
-            // @ts-ignore
-            mapRef.current.panTo(newCoords, {
-              flying: true,
-              duration: 2000
-            }).then(() => {
-              // @ts-ignore
-              mapRef.current.setZoom(16, {
-                duration: 1000
-              });
-            });
-          }
-
-
-          setCoords(newCoords);
-          setMapCenter(newCoords);
-          setZoom(16);
-        },
-        (error) => {
-          console.log("Geolocation error:", error);
-        }
-      );
-    }
-  }}
-  className="absolute bg-white cursor-pointer rounded-full p-2 right-6 bottom-24 shadow-md shadow-[#4b4b4b] group z-10"
->
-  <Currency
-    width={30}
-    height={30}
-    className="duration-300 transform group-hover:rotate-y-180"
-  />
-</button>
-
-
-            <Footer />
-        </div>
-    );
+      <Footer />
+    </div>
+  );
 };
 
 export default Home;
