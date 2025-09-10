@@ -10,7 +10,7 @@ export const paths = {
     menu: "/menu",
     services: "/services",
     serviceSingle: "/services/:id",
-    notofund: "*"
+    notfound: "*"
 }
 
 
