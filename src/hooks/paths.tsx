@@ -8,6 +8,7 @@ export const paths = {
     home: "/",
     setting: '/settings',
     menu: "/menu",
+    store: "/store",
     services: "/services",
     serviceSingle: "/services/:id",
     notofund: "*"
@@ -40,5 +41,10 @@ export const RoutesList = [
         id: 5,
         path: paths.serviceSingle,
         element: <ServiceMore/>
+    },
+    {
+        id: 6,
+        path: paths.store,
+        element: <Menu/>
     }
 ]
