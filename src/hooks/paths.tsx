@@ -4,6 +4,7 @@ import ServiceMore from "../pages/ServiceMore"
 import Services from "../pages/Services"
 import Settings from "../pages/Settings"
 import NotFound from "../pages/NotFound"
+import { Store } from "@/pages/Store/Store"
 
 export const paths = {
     home: "/",
@@ -46,7 +47,7 @@ export const RoutesList = [
     {
         id: 6,
         path: paths.store,
-        element: <Menu/>
+        element: <Store/>
     },
     {
         id: 7,
