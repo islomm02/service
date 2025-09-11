@@ -4,98 +4,110 @@ import { useMemo, useState } from "react";
 import type { FilterOptions } from "@/types";
 import { products, categories, shopInfo } from "@/data/sampleData";
 import { Badge } from "@/components/ui/badge";
+import { CategoryFilter } from "@/components/category-filter";
+import { Button } from "@/components/ui/button";
+import { Grid3x3, LayoutList, Settings2 } from "lucide-react";
+import { ContactInfo } from "@/components/contact-info";
+import { PaymentMethods } from "@/components/PaymentMethods";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ProductCard } from "@/components/ProductCard";
 
 export const Store = () => {
- const [searchQuery, setSearchQuery] = useState("")
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
-  const [sortBy, setSortBy] = useState("name")
-  const [showFilters, setShowFilters] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [sortBy, setSortBy] = useState("name");
+  const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     categories: [],
     brands: [],
     priceRange: [0, 1000],
     rating: 0,
     inStock: false,
-  })
+  });
 
   // Get unique brands from products
   const brands = useMemo(() => {
-    return Array.from(new Set(products.map((p) => p.brand))).sort()
-  }, [])
+    return Array.from(new Set(products.map((p) => p.brand))).sort();
+  }, []);
 
   // Filter and search products
   const filteredProducts = useMemo(() => {
-    let filtered = products
+    let filtered = products;
 
     // Search filter
     if (searchQuery) {
       filtered = filtered.filter(
         (product) =>
           product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          product.description
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
           product.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.category.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
+          product.category.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
 
     // Category filter
     if (filters.categories.length > 0) {
       filtered = filtered.filter((product) =>
         filters.categories.some((catId) => {
-          const category = categories.find((c) => c.id === catId)
-          return category?.name === product.category
-        }),
-      )
+          const category = categories.find((c) => c.id === catId);
+          return category?.name === product.category;
+        })
+      );
     }
 
     // Brand filter
     if (filters.brands.length > 0) {
-      filtered = filtered.filter((product) => filters.brands.includes(product.brand))
+      filtered = filtered.filter((product) =>
+        filters.brands.includes(product.brand)
+      );
     }
 
     // Price filter
     filtered = filtered.filter(
-      (product) => product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1],
-    )
+      (product) =>
+        product.price >= filters.priceRange[0] &&
+        product.price <= filters.priceRange[1]
+    );
 
     // Rating filter
     if (filters.rating > 0) {
-      filtered = filtered.filter((product) => product.rating >= filters.rating)
+      filtered = filtered.filter((product) => product.rating >= filters.rating);
     }
 
     // In stock filter
     if (filters.inStock) {
-      filtered = filtered.filter((product) => product.inStock)
+      filtered = filtered.filter((product) => product.inStock);
     }
 
     // Sort products
     filtered.sort((a, b) => {
       switch (sortBy) {
         case "price-low":
-          return a.price - b.price
+          return a.price - b.price;
         case "price-high":
-          return b.price - a.price
+          return b.price - a.price;
         case "rating":
-          return b.rating - a.rating
+          return b.rating - a.rating;
         case "name":
         default:
-          return a.name.localeCompare(b.name)
+          return a.name.localeCompare(b.name);
       }
-    })
+    });
 
-    return filtered
-  }, [searchQuery, filters, sortBy])
+    return filtered;
+  }, [searchQuery, filters, sortBy]);
 
   const handleAddToCart = (productId: string) => {
-    console.log("Add to cart:", productId)
+    console.log("Add to cart:", productId);
     // TODO: Implement cart functionality
-  }
+  };
 
   const handleQuickView = (productId: string) => {
-    console.log("Quick view:", productId)
+    console.log("Quick view:", productId);
     // TODO: Implement quick view modal
-  }
-
+  };
 
   return (
     <div className="min-h-screen pb-20">
@@ -135,10 +147,6 @@ export const Store = () => {
                 filters={filters}
                 onFiltersChange={setFilters}
               />
-
-              <ContactInfo shop={shopInfo} showMap />
-
-              <PaymentMethods methods={shopInfo.paymentMethods} />
             </div>
           </aside>
 
@@ -286,6 +294,9 @@ export const Store = () => {
         </section>
       </main>
       <Footer />
+      <ContactInfo shop={shopInfo} showMap />
+
+      <PaymentMethods methods={shopInfo.paymentMethods} />
     </div>
   );
 };
