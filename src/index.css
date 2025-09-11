@@ -16,14 +16,12 @@ html, body {
 }
 
 .containers{
-  max-width: 400px;
+  max-width: 96%;
+  padding: 0 16px;
   margin: 0 auto;
 }
 
-.body{
-  background-color: #7a2828;
-  overflow: hidden;
-}
+
 
 @keyframes spin-slow {
   from {
