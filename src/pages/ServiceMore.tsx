@@ -1,19 +1,21 @@
 
-import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Star, MessageCircle, Phone, MapPin, Clock, Shield, Wrench, Award, Navigation } from "lucide-react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft,  MessageCircle, Phone, MapPin, Clock, Shield, Wrench, Award, Navigation,  Volume2, VolumeOff, DatabaseBackup, MessageSquareOff } from "lucide-react";
 import Footer from "../module/footer";
-import { useEffect, useState, useRef } from "react";
-import type { ServiceType } from "../types";
+import { useEffect, useState, useRef, useCallback } from "react";
+// import type { ServiceType } from "../types";
 import Rate from "../components/Rate";
 import { TelegramIcon } from "../assets/icons";
 import { data } from "../hooks/array";
 import { YMaps, Map, Placemark } from "react-yandex-maps";
-import { API } from "../hooks/getApi";
+import {  YANDEX_API } from "../hooks/getApi";
+import type { Service } from "../types";
 
 const ServiceMore = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [service, setService] = useState<ServiceType | null>(null);
+  const [searchParams] = useSearchParams();
+  const [service, setService] = useState<Service | null>(null);
   const [address, setAddress] = useState<string>("");
   const [route, setRoute] = useState<any>(null);
   const [userCoords, setUserCoords] = useState<number[] | null>(null);
@@ -30,10 +32,115 @@ const ServiceMore = () => {
   const [routeProgress, setRouteProgress] = useState<number>(0);
   const [estimatedTimeArrival, setEstimatedTimeArrival] = useState<string>("");
   const [totalDistance, setTotalDistance] = useState<number>(0);
+  const [comments, setComments] = useState<any[]>([])
   
   useEffect(() => {
-    setService(data.find(item => item.id === Number(id)) || null);
+    setComments([
+              {
+                name: "Akmal Karimov",
+                rating: 5,
+                date: "2 kun oldin",
+                comment: "Juda yaxshi xizmat ko'rsatildi. Ustalar professional, ishni tez va sifatli bajarishdi."
+              },
+              {
+                name: "Akmal Karimov",
+                rating: 5,
+                date: "2 kun oldin",
+                comment: "Juda yaxshi xizmat ko'rsatildi. Ustalar professional, ishni tez va sifatli bajarishdi."
+              },
+              {
+                name: "Nodira Qodirova", 
+                rating: 4,
+                date: "1 hafta oldin",
+                comment: "Yaxshi servis, faqat biroz qimmat. Ammo sifat yaxshi."
+              }
+            ])
+    const foundService = data.find(item => item.id === Number(id));
+    if (foundService) {
+      setService({...foundService, location: [foundService.lat, foundService.lon]});
+    } else {
+      setService(null);
+    }
   }, [id]);
+
+  const createRoute = useCallback(() => {
+    if (!userCoords || !service?.lat || !service?.lon || !ymapsInstance || !mapRef.current) {
+      alert("Marshrut yaratib bo'lmaydi. Iltimos, joylashuvni ruxsat bering va xaritani kuting.");
+      return;
+    }
+
+    console.log('Creating route from', userCoords, 'to', [service.lat, service.lon]);
+
+    // Clear existing route
+    if (route) {
+      mapRef.current.geoObjects.remove(route);
+    }
+
+    try {
+      const multiRoute = new ymapsInstance.multiRouter.MultiRoute({
+        referencePoints: [userCoords, [service.lat, service.lon]],
+        params: {
+          routingMode: 'auto'
+        }
+      }, {
+        boundsAutoApply: true,
+        routeOpenBalloonOnClick: false,
+        routeOpenBalloonOnMouseEnter: false,
+        wayPointDraggable: false,
+        viaPointDraggable: false,
+        routeStrokeWidth: 4,
+        routeStrokeColor: '#00ca00',
+        routeActiveStrokeColor: '#ff6b6b',
+        pinIconFillColor: '#ff6b6b',
+        pinIconStrokeColor: '#ffffff',
+      });
+
+      mapRef.current.geoObjects.add(multiRoute);
+      setRoute(multiRoute);
+      
+      console.log('Route created and added to map');
+
+      multiRoute.model.events.add('requestsuccess', async () => {
+        console.log('Route request successful');
+        const bounds = multiRoute.getBounds();
+        if (bounds && mapRef.current) {
+          mapRef.current.setBounds(bounds, {
+            checkZoomRange: true,
+            zoomMargin: 50
+          });
+        }
+        
+        // Extract navigation instructions immediately after route is ready
+        try {
+          const instructions = await extractNavigationInstructions(multiRoute);
+        } catch (error) {
+          console.error('Failed to extract navigation instructions:', error);
+        }
+      });
+
+      multiRoute.model.events.add('requestfail', (error: any) => {
+        console.log('Route request failed:', error);
+        alert('Marshrut topilmadi. Iltimos, qaytadan urinib ko\'ring.');
+      });
+
+    } catch (error) {
+      console.error('Error creating route:', error);
+      alert('Marshrut yaratishda xatolik yuz berdi.');
+    }
+  }, [userCoords, service, ymapsInstance, mapRef, route]);
+
+  
+  useEffect(() => {
+    const autoRoute = searchParams.get('autoRoute');
+    if (autoRoute === 'true' && service && userCoords && ymapsInstance && !route) {
+     
+      const timer = setTimeout(() => {
+        console.log('Auto-creating route from Home page');
+        createRoute();
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [service, userCoords, ymapsInstance, searchParams, route, createRoute]);
 
   // Voice guidance function
   const speakInstruction = (text: string) => {
@@ -64,55 +171,121 @@ const ServiceMore = () => {
   // Extract navigation instructions from route
   const extractNavigationInstructions = (multiRoute: any) => {
     return new Promise((resolve) => {
-      multiRoute.model.events.add('requestsuccess', () => {
-        try {
-          const routes = multiRoute.getRoutes();
-          if (routes.getLength() > 0) {
-            const activeRoute = routes.get(0);
-            const legs = activeRoute.getPaths();
-            const instructions: any[] = [];
-            
-            // Extract total distance and time
-            const distance = activeRoute.getDistance();
-            const duration = activeRoute.getDuration();
-            setTotalDistance(distance);
-            
-            // Calculate ETA
-            const eta = new Date(Date.now() + duration * 1000);
-            setEstimatedTimeArrival(eta.toLocaleTimeString('uz-UZ', { 
-              hour: '2-digit', 
-              minute: '2-digit' 
-            }));
+      try {
+        const routes = multiRoute.getRoutes();
+        if (routes.getLength() > 0) {
+          const activeRoute = routes.get(0);
+          
+          // Extract total distance and time
+          const distance = activeRoute.getDistance();
+          const duration = activeRoute.getDuration();
+          setTotalDistance(distance);
+          
+          // Calculate ETA
+          const eta = new Date(Date.now() + duration * 1000);
+          setEstimatedTimeArrival(eta.toLocaleTimeString('uz-UZ', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+          }));
 
-            for (let i = 0; i < legs.getLength(); i++) {
-              const leg = legs.get(i);
-              const segments = leg.getSegments();
-              
-              for (let j = 0; j < segments.getLength(); j++) {
-                const segment = segments.get(j);
-                const geometry = segment.getGeometry();
-                const coordinates = geometry.getCoordinates();
-                
-                if (coordinates.length > 0) {
-                  const instruction = {
-                    coordinates: coordinates[0],
-                    distance: segment.getDistance(),
-                    text: segment.getHumanAction() || generateInstructionText(segment, j),
-                    maneuver: segment.getAction() || 'continue'
-                  };
-                  instructions.push(instruction);
-                }
-              }
-            }
-            
-            setNavigationInstructions(instructions);
-            resolve(instructions);
+          // Create basic instructions from waypoints
+          const wayPoints = activeRoute.getWayPoints();
+          const instructions: any[] = [];
+          
+          // Add start instruction
+          if (userCoords) {
+            instructions.push({
+              coordinates: userCoords,
+              distance: 0,
+              text: "Navigatsiya boshlandi. Yo'lni kuzatib boring.",
+              maneuver: 'start'
+            });
           }
-        } catch (error) {
-          console.error('Error extracting instructions:', error);
+          
+          // Add waypoint instructions
+          for (let i = 0; i < wayPoints.getLength(); i++) {
+            const wayPoint = wayPoints.get(i);
+            const coords = wayPoint.geometry.getCoordinates();
+            
+            if (i === wayPoints.getLength() - 1) {
+              // Final destination
+              instructions.push({
+                coordinates: coords,
+                distance: Math.round(distance / 2), // Approximate distance
+                text: "Manzilga yaqinlashyapsiz.",
+                maneuver: 'arrive'
+              });
+            } else {
+              instructions.push({
+                coordinates: coords,
+                distance: Math.round(distance / wayPoints.getLength() * (i + 1)),
+                text: `${Math.round(distance / wayPoints.getLength() * (i + 1))} metr davom eting.`,
+                maneuver: 'continue'
+              });
+            }
+          }
+          
+          console.log('Navigation instructions created:', instructions);
+          setNavigationInstructions(instructions);
+          resolve(instructions);
+        } else {
+          console.log('No routes found');
           resolve([]);
         }
-      });
+      } catch (error) {
+        console.error('Error extracting instructions:', error);
+        
+        if (!userCoords || !service?.lat || !service?.lon) {
+          console.log('Missing coordinates for fallback instructions');
+          resolve([]);
+          return;
+        }
+
+        
+        const distance = calculateDistance(
+          userCoords[0], userCoords[1],
+          service.lat, service.lon
+        );
+        
+        setTotalDistance(distance);
+        
+        // Calculate ETA (assuming 30 km/h average speed)
+        const avgSpeedKmH = 30;
+        const durationMinutes = (distance / 1000) / avgSpeedKmH * 60;
+        const eta = new Date(Date.now() + durationMinutes * 60 * 1000);
+        setEstimatedTimeArrival(eta.toLocaleTimeString('uz-UZ', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        }));
+
+        const basicInstructions = [
+          {
+            coordinates: userCoords,
+            distance: 0,
+            text: "Navigatsiya boshlandi. Marshrutni kuzatib boring.",
+            maneuver: 'start'
+          },
+          {
+            coordinates: [
+              (userCoords[0] + service.lat) / 2,
+              (userCoords[1] + service.lon) / 2
+            ],
+            distance: Math.round(distance / 2),
+            text: `${Math.round(distance / 2)} metr davom eting.`,
+            maneuver: 'continue'
+          },
+          {
+            coordinates: [service.lat, service.lon],
+            distance: Math.round(distance),
+            text: "Manzilga yetib keldingiz!",
+            maneuver: 'arrive'
+          }
+        ];
+        
+        console.log('Fallback instructions created:', basicInstructions);
+        setNavigationInstructions(basicInstructions);
+        resolve(basicInstructions);
+      }
     });
   };
 
@@ -139,15 +312,15 @@ const ServiceMore = () => {
   const handleYmapsLoad = (ymapsInstance: any) => {
     setYmapsInstance(ymapsInstance);
     
-    if (service?.location && ymapsInstance) {
-      console.log('YMaps loaded, starting geocoding...', service.location);
+    if (service?.lat && service?.lon && ymapsInstance) {
+      
       
       ymapsInstance.ready(() => {
-        console.log('YMaps ready, geocoding coordinates:', service.location);
         
-        // Try geocoding, but provide fallback
+        
+        
         try {
-          ymapsInstance.geocode(service.location, {
+          ymapsInstance.geocode([service?.lat, service?.lon], {
             kind: 'house',
             results: 1
           })
@@ -161,19 +334,19 @@ const ServiceMore = () => {
                 setAddress(address);
               } else {
                 console.log('No geocoding results found, using fallback');
-                // @ts-ignore
-                const [lat, lon] = service.location;
-                setAddress(`Toshkent shahar (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+                setAddress(`Toshkent shahar (${service.lat.toFixed(4)}, ${service.lon.toFixed(4)})`);
               }
             })
             .catch((error: any) => {
               console.error('Geocoding error:', error);
-              const [lat, lon] = service.location;
+              const lat = service?.lat || 0;
+              const lon = service?.lon || 0;
               setAddress(`Toshkent shahar (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
             });
         } catch (error) {
           console.error('Geocoding setup error:', error);
-          const [lat, lon] = service.location || [0,0];
+          const lat = service?.lat || 0;
+          const lon = service?.lon || 0;
           setAddress(`Toshkent shahar (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
         }
       });
@@ -182,6 +355,11 @@ const ServiceMore = () => {
 
   // Start live position tracking for navigation
   const startNavigation = async () => {
+    console.log('startNavigation called');
+    console.log('route exists:', !!route);
+    console.log('navigationInstructions length:', navigationInstructions.length);
+    console.log('navigationInstructions:', navigationInstructions);
+    
     if (!route || navigationInstructions.length === 0) {
       alert("Iltimos, avval marshrut yarating");
       return;
@@ -190,12 +368,11 @@ const ServiceMore = () => {
     setIsNavigating(true);
     setCurrentInstructionIndex(0);
     
-    // Speak initial instruction
     if (navigationInstructions[0]) {
       speakInstruction(`Navigatsiya boshlandi. ${navigationInstructions[0].text}`);
     }
 
-    // Start watching position
+    
     if (navigator.geolocation) {
       const id = navigator.geolocation.watchPosition(
         (position) => {
@@ -243,8 +420,8 @@ const ServiceMore = () => {
 
     setDistanceToNext(Math.round(distance));
 
-    // Check if we're close to the next instruction (within 50 meters)
-    if (distance < 50 && currentInstructionIndex < navigationInstructions.length - 1) {
+    // Check if we're close to the next instruction (within 100 meters)
+    if (distance < 100 && currentInstructionIndex < navigationInstructions.length - 1) {
       // Move to next instruction
       const nextIndex = currentInstructionIndex + 1;
       setCurrentInstructionIndex(nextIndex);
@@ -255,10 +432,18 @@ const ServiceMore = () => {
       }
     }
 
-    // Check if we've arrived (within 20 meters of destination)
-    if (currentInstructionIndex === navigationInstructions.length - 1 && distance < 20) {
-      speakInstruction("Manzilga yetib keldingiz!");
-      stopNavigation();
+    // Check if we've arrived at final destination (within 30 meters and only if it's the last instruction)
+    const finalDestination = service?.location;
+    if (finalDestination && currentInstructionIndex === navigationInstructions.length - 1) {
+      const distanceToFinalDestination = calculateDistance(
+        currentPos[0], currentPos[1],
+        finalDestination[0], finalDestination[1]
+      );
+      
+      if (distanceToFinalDestination < 30) {
+        speakInstruction("Manzilga yetib keldingiz!");
+        stopNavigation();
+      }
     }
 
     // Calculate overall progress
@@ -292,68 +477,7 @@ const ServiceMore = () => {
   }, [watchId]);
 
   // Create route function
-  const createRoute = () => {
-    if (!userCoords || !service?.location || !ymapsInstance || !mapRef.current) {
-      alert("Marshrut yaratib bo'lmaydi. Iltimos, joylashuvni ruxsat bering va xaritani kuting.");
-      return;
-    }
-
-    console.log('Creating route from', userCoords, 'to', service.location);
-
-    // Clear existing route
-    if (route) {
-      mapRef.current.geoObjects.remove(route);
-    }
-
-    try {
-      const multiRoute = new ymapsInstance.multiRouter.MultiRoute({
-        referencePoints: [userCoords, service.location],
-        params: {
-          routingMode: 'auto'
-        }
-      }, {
-        boundsAutoApply: true,
-        routeOpenBalloonOnClick: false,
-        routeOpenBalloonOnMouseEnter: false,
-        wayPointDraggable: false,
-        viaPointDraggable: false,
-        routeStrokeWidth: 4,
-        routeStrokeColor: '#00ca00',
-        routeActiveStrokeColor: '#ff6b6b',
-        pinIconFillColor: '#ff6b6b',
-        pinIconStrokeColor: '#ffffff',
-      });
-
-      mapRef.current.geoObjects.add(multiRoute);
-      setRoute(multiRoute);
-      
-      console.log('Route created and added to map');
-
-      multiRoute.model.events.add('requestsuccess', async () => {
-        console.log('Route request successful');
-        const bounds = multiRoute.getBounds();
-        if (bounds && mapRef.current) {
-          mapRef.current.setBounds(bounds, {
-            checkZoomRange: true,
-            zoomMargin: 50
-          });
-        }
-        
-        // Extract navigation instructions
-        await extractNavigationInstructions(multiRoute);
-        console.log('Navigation instructions extracted');
-      });
-
-      multiRoute.model.events.add('requestfail', (error: any) => {
-        console.log('Route request failed:', error);
-        alert('Marshrut topilmadi. Iltimos, qaytadan urinib ko\'ring.');
-      });
-
-    } catch (error) {
-      console.error('Error creating route:', error);
-      alert('Marshrut yaratishda xatolik yuz berdi.');
-    }
-  };
+  
 
   if (!service) {
     return (
@@ -371,8 +495,10 @@ const ServiceMore = () => {
     );
   }
 
+  if(!service) return null
+
   return ( 
-    <div className=" pb-[100px] bg-gray-50 overflow-y-auto max-h-screen flex justify-center">
+    <div className=" !pb-[100px] bg-gray-50 overflow-y-auto max-h-screen flex justify-center">
       
     <div className="w-full  mx-auto">
         <div className="bg-white  shadow-sm sticky top-0 z-50">
@@ -413,14 +539,14 @@ const ServiceMore = () => {
               </h2>
               <div className="flex gap-3 items-center mb-3">
                 <div className="flex items-center mr-4">
-                <Rate value={service.star} showLabel={false} readOnly={true} />
+                <Rate value={service.average_rating} showLabel={false} readOnly={true} />
                   <span className="ml-2 text-lg font-semibold text-gray-600">
-                    ({service.star})
+                    ({service.average_rating})
                   </span>
                 </div>
                 <div className="flex items-center text-gray-600">
                   <MessageCircle size={16} className="mr-1" />
-                  <span className="text-sm">{service.comment} ta sharh</span>
+                  <span className="text-sm">{service.review_count} ta sharh</span>
                 </div>
               </div>
             </div>
@@ -431,7 +557,7 @@ const ServiceMore = () => {
 
           
 
-          {/* Quick Info */}
+          
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="flex gap-2 items-center text-gray-700">
               <Clock size={20} className="mr-3 text-blue-600" />
@@ -451,18 +577,18 @@ const ServiceMore = () => {
 
           
           <div className="grid grid-cols-3 gap-3">
-            <button className="bg-blue-600 text-white px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-blue-700 transition-colors">
-              <Phone size={20} className="mr-2" />
+            <button className="bg-blue-600 text-white px-4 py-3 rounded-xl text-[10px] font-semibold flex items-center justify-center hover:bg-blue-700 transition-colors">
+              <Phone  className="mr-2 w-5 h-5 " />
               Qo'ng'iroq qilish
             </button>
-            <button className="bg-gray-100 text-gray-700 gap-3 px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-gray-200 transition-colors">
-              <TelegramIcon  />
+            <button className="bg-gray-100 text-gray-700 gap-1 sm:gap-3 text-[14px] px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-gray-200 transition-colors">
+              <TelegramIcon className="w-4 h-4" />
               Telegram
             </button>
             {!route ? (
               <button 
                 onClick={createRoute}
-                className="bg-green-600 text-white gap-2 px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-green-700 transition-colors"
+                className="bg-green-600 text-white sm:text-[20px] text-[12px] gap-2 px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-green-700 transition-colors"
               >
                 <Navigation size={20} />
                 Marshrut
@@ -488,7 +614,7 @@ const ServiceMore = () => {
           
           {/* Voice Control */}
           {route && (
-            <div className="mt-5 flex items-center justify-between">
+            <div className="!pt-5 flex items-center justify-between">
               <button
                 onClick={() => {
                   if (route && mapRef.current) {
@@ -507,11 +633,14 @@ const ServiceMore = () => {
                 onClick={() => setVoiceEnabled(!voiceEnabled)}
                 className={`py-2 px-4 rounded-xl font-medium transition-colors ${
                   voiceEnabled 
-                    ? 'bg-green-100 text-green-600 hover:bg-green-200' 
+                    ? 'bg-green-100 text-green-600 border-[1px] border-green-400 hover:bg-green-200' 
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                {voiceEnabled ? '🔊 Ovoz yoniq' : '🔇 Ovoz o\'chiq'}
+                <p className="flex gap-1">
+                  {voiceEnabled ? <Volume2/> : <VolumeOff/>}
+                {voiceEnabled ? ' Ovoz yoniq' : ' Ovoz o\'chiq'}
+                </p>
               </button>
             </div>
           )}
@@ -592,11 +721,11 @@ const ServiceMore = () => {
             </div>
           </h3>
           <div className="h-64 rounded-xl overflow-hidden">
-            {service.location && (
+            {service.lat && service.lon && (
               <YMaps
                 query={{
                   lang: 'ru_RU',
-                  apikey: API , 
+                  apikey: YANDEX_API , 
                   load: 'package.full'
                 }}
               >
@@ -604,9 +733,14 @@ const ServiceMore = () => {
                 // @ts-ignore
                   instanceRef={mapRef}
                   state={{
-                    center: service.location,
+                    center: [service.lat, service.lon],
                     zoom: 15,
-                    behaviors: ["default", "scrollZoom"],
+                    behaviors: [],
+                    controls: []
+                  }}
+                  options={{
+                    suppressMapOpenBlock: true,
+                    yandexMapDisablePoiInteractivity: true
                   }}
                   width="100%"
                   height="100%"
@@ -614,7 +748,7 @@ const ServiceMore = () => {
                   modules={['geocode', 'multiRouter.MultiRoute']}
                 >
                   <Placemark
-                    geometry={service.location}
+                    geometry={[service.lat, service.lon]}
                     options={{
                       iconLayout: "default#image",
                       iconImageHref: "/location-to.png",
@@ -679,58 +813,41 @@ const ServiceMore = () => {
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
           <h3 className="text-lg font-semibold gap-2 text-gray-900 mb-4 flex items-center">
             <MessageCircle size={20} className="mr-2 text-yellow-600" />
-            Sharhlar ({service.comment})
+            Sharhlar ({service.review_count})
           </h3>
           
           
-          <div className="space-y-4">
-            {[
-              {
-                name: "Akmal Karimov",
-                rating: 5,
-                date: "2 kun oldin",
-                comment: "Juda yaxshi xizmat ko'rsatildi. Ustalar professional, ishni tez va sifatli bajarishdi."
-              },
-              {
-                name: "Nodira Qodirova", 
-                rating: 4,
-                date: "1 hafta oldin",
-                comment: "Yaxshi servis, faqat biroz qimmat. Ammo sifat yaxshi."
-              }
-            ].map((review, index) => (
-              <div key={index} className="border-b  border-gray-100  last:border-b-0">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                      <span className="text-blue-600 font-semibold text-sm">
-                        {review.name.charAt(0)}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-900">{review.name}</div>
-                      <div className="flex items-center">
-                        {[...Array(5)].map((_, i) => (
-                          <Star 
-                            key={i}
-                            size={14}
-                            className={`${
-                              i < review.rating 
-                                ? 'text-yellow-400 fill-current' 
-                                : 'text-gray-300'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-gray-500 text-sm">{review.date}</span>
-                </div>
-                <p className="text-gray-700 text-sm ml-13">{review.comment}</p>
+          <div className="flex flex-col gap-[20px] ">
+            {comments.length > 0  
+  ? comments.slice(0, 3).map((review, index) => (
+      <div key={index} className="border-t mt-4 border-gray-100 last:border-b-0">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center">
+            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+              <span className="text-blue-600 font-semibold text-sm">
+                {review.name.charAt(0)}
+              </span>
+            </div>
+            <div>
+              <div className="font-medium text-gray-900">{review.name}</div>
+              <div>
+                <Rate readOnly={true} showLabel={false} value={4} />
               </div>
-            ))}
+            </div>
+          </div>
+          <span className="text-gray-500 text-sm">{review.date}</span>
+        </div>
+        <p className="text-gray-700 text-sm ml-13">{review.comment}</p>
+      </div>
+    ))
+  : <div className="flex flex-col items-center justify-center">
+    <MessageSquareOff/>
+    <h2 className="text-[17px] font-semibold  ">Hali izoh yo'q</h2>
+  </div> }
+
           </div>
           
-          <button className="w-full mt-4 py-2 text-blue-600 font-medium text-center hover:bg-blue-50 rounded-lg transition-colors">
+          <button disabled={comments.length == 0} onClick={() => navigate("comments")} className={`w-full mt-4 mb-26 py-2 border-[1px] border-blue-200 hover:border-blue-400 text-blue-600 font-medium text-center hover:bg-blue-50 rounded-lg transition-colors ${comments.length == 0 ? "bg-gray-200 text-gray-600 border-gray-300 hover:border-gray-400 hover:bg-gray-200 " : ''} `}>
             Barcha sharhlarni ko'rish
           </button>
         </div>
@@ -746,3 +863,5 @@ const ServiceMore = () => {
 };
 
 export default ServiceMore;
+
+

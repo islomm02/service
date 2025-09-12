@@ -10,6 +10,7 @@ const ServicesCard = ({ item }: { item: any }) => {
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 flex-1">
         <img
           src={
+            (item.images && item.images.length > 0 ? item.images[0].image : null) ||
             item.img ||
             `https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6x5nM5T2YzwB-nFX64UVA5ZArGU6w_p4olg&s`
           }
@@ -29,10 +30,10 @@ const ServicesCard = ({ item }: { item: any }) => {
           <div className="mt-2 sm:mt-3 space-y-1 text-xs sm:text-sm text-gray-500">
             <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 gap-1">
               <p className="flex items-center gap-1 sm:gap-2">
-                <Rate showLabel={false} value={item.star} readOnly size="small" /> ({item.star})
+                <Rate showLabel={false} value={item.average_rating || item.star} readOnly size="small" /> ({item.average_rating || item.star})
               </p>
               <p className="flex items-center gap-1 sm:gap-2">
-                <MessageCircleMore size={14} className="sm:w-4 sm:h-4" /> {item.comment}-ta sharhlar
+                <MessageCircleMore size={14} className="sm:w-4 sm:h-4" /> {item.review_count || item.comment}-ta sharhlar
               </p>
             </div>
             <p className="flex items-center gap-1 sm:gap-2">

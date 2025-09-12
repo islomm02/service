@@ -1,66 +1,243 @@
 import { useEffect, useState } from "react";
 import Footer from "../module/footer";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal, Radar, X } from "lucide-react";
 
 import ServicesCard from "../components/ServicesCard";
+import ServicesCardMini from "../components/ServicesCardMini";
 import { data } from "../hooks/array";
-import type { ServiceType } from "../types";
+import type { Service } from "../types";
+
 
 const Services = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
-
-    const [filtered, setFiltered] = useState<ServiceType[]>([]);
+    const [filtered, setFiltered] = useState<Service[]>([]);
+    const [isMobile, setIsMobile] = useState(false);
+    const [showFilter, setShowFilter] = useState(false);
+    const [filters, setFilters] = useState({
+        rating: 0,
+        sortBy: 'name',
+        category: 'all'
+    });
 
     useEffect(() => {
-        setFiltered(data);
+        // Mobile detection
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+        
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        
+        const results = applyFilters();
+        setFiltered(results);
+        
+        return () => {
+            window.removeEventListener('resize', checkMobile);
+        };
     }, []);
+
+    useEffect(() => {
+        const results = applyFilters();
+        setFiltered(results);
+    }, [filters]);
+
+    const applyFilters = (searchValue: string = search) => {
+        let results = data;
+
+        // Apply search filter
+        if (searchValue.trim() !== "") {
+            results = results.filter(item =>
+                item.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+                (item.description && item.description.toLowerCase().includes(searchValue.toLowerCase()))
+            );
+        }
+
+        // Apply rating filter
+        if (filters.rating > 0) {
+            results = results.filter(item => item.average_rating >= filters.rating);
+        }
+
+        // Apply sorting
+        results.sort((a, b) => {
+            switch (filters.sortBy) {
+                case 'rating':
+                    return b.average_rating - a.average_rating;
+                case 'comments':
+                    return b.review_count - a.review_count;
+                case 'name':
+                default:
+                    return a.name.localeCompare(b.name);
+            }
+        });
+
+        return results;
+    };
 
     const handleSearch = (e: any) => {
         const searchValue = e.target.value;
         setSearch(searchValue);
         setLoading(true);
         
-        if (searchValue === "") {
-            setFiltered(data);
-        } else {
-            setFiltered(data.filter(item => 
-                item.name.toLowerCase().includes(searchValue.toLowerCase())
-            ));
-        }
+        const results = applyFilters(searchValue);
+        setFiltered(results);
         
-        setTimeout(() => setLoading(false), 500);
+        setTimeout(() => setLoading(false), 300);
+    };
+
+    const handleFilterChange = (newFilters: any) => {
+        setFilters(newFilters);
+    };
+
+    const clearSearch = () => {
+        setSearch("");
+        const results = applyFilters("");
+        setFiltered(results);
     };
 
     return (
-        <div className="min-h-screen  bg-[#efefef] pb-1">
-            <div className="p-4 ">
-                <div className="border-b-[1px] border-[#ECECEC] ">
-                    {/* <input
-  type="text"
-  placeholder="Qidirish..."
-  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm shadow-sm
-             focus:border-gray-500 focus:ring-2 focus:ring-[#e1e1e1] focus:outline-none transition"
-/> */}
-
-                    <input
-                        onChange={(e) => handleSearch(e)}
-                        value={search}
-                        type="text"
-                        className="p-2 pl-4 bg-[#ffffff] w-full relative rounded-[20px] border-0 outline-0 flex-1"
-                        placeholder="Qidirish..."
-                    />
-                    <button className="absolute top-5.5  right-6.5">
-                        <Search />
-                    </button>
+        <div className="min-h-screen bg-[#efefef] pb-1 relative">
+            <div className="p-4">
+                {/* Search Bar with Icons */}
+                <div className="relative mb-4">
+                    <div className="flex items-center bg-white rounded-[20px] border border-gray-200 shadow-sm">
+                        {/* Search Icon */}
+                        <Search className="absolute left-4 text-gray-500 z-10" size={18} />
+                        
+                        {/* Search Input */}
+                        <input
+                            onChange={handleSearch}
+                            value={search}
+                            type="text"
+                            className="w-full p-3 pl-12 pr-20 md:pr-24 bg-white rounded-[20px] border-0 outline-none text-sm"
+                            placeholder="Qidirish..."
+                        />
+                        
+                        {/* Clear Button */}
+                        {search && (
+                            <button
+                                onClick={clearSearch}
+                                className="absolute right-16 md:right-20 text-gray-400 hover:text-gray-600 transition-colors z-10"
+                            >
+                                <X size={16} />
+                            </button>
+                        )}
+                        
+                        {/* Filter Icon - Mobile */}
+                        <button
+                            onClick={() => setShowFilter(!showFilter)}
+                            className="absolute right-12 md:hidden text-gray-500 hover:text-gray-700 transition-colors z-10"
+                        >
+                            <SlidersHorizontal size={18} />
+                        </button>
+                        
+                        {/* Nearest Service Icon */}
+                        <button className="absolute right-3 text-red-600 hover:text-red-700 transition-colors z-10">
+                            <Radar size={18} />
+                        </button>
+                    </div>
+                    
+                    {/* Desktop Filter and Nearest Service Buttons */}
+                    <div className="hidden md:flex gap-3 mt-3">
+                        <button
+                            onClick={() => setShowFilter(!showFilter)}
+                            className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition-colors text-sm"
+                        >
+                            <SlidersHorizontal size={16} />
+                            Filterlash
+                        </button>
+                        <button className="flex items-center gap-2 px-4 py-2 border border-red-300 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm">
+                            <Radar size={16} />
+                            Eng yaqin servis
+                        </button>
+                    </div>
                 </div>
 
-                <div className="bg-[#eee] space-y-2 overflow-y-auto p-2 mt-[10px]  max-h-[calc(100vh-140px)]">
-                    {loading ? <div className="flex justify-center items-center">
-                      <h1 >Loading...</h1>
-                    </div> : filtered.length > 0 ?  filtered.map((item) => (
-                        <ServicesCard key={item.id} item={item} />
-                    )) : <div className="flex justify-center items-center" ><h1>Ma'lumot topilmadi</h1></div> }
+                {/* Filter Modal */}
+                {showFilter && (
+                    <div className="absolute top-20 left-4 right-4 bg-white rounded-xl shadow-lg border border-gray-200 z-20 p-4 max-w-lg mx-auto">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="font-semibold text-lg">Filterlash</h3>
+                            <button
+                                onClick={() => setShowFilter(false)}
+                                className="text-gray-500 hover:text-gray-700"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            {/* Rating Filter */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Minimal reyting
+                                </label>
+                                <select
+                                    value={filters.rating}
+                                    onChange={(e) => handleFilterChange({...filters, rating: parseFloat(e.target.value)})}
+                                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                                >
+                                    <option value={0}>Barchasi</option>
+                                    <option value={4.5}>4.5+ yulduz</option>
+                                    <option value={4}>4+ yulduz</option>
+                                    <option value={3.5}>3.5+ yulduz</option>
+                                    <option value={3}>3+ yulduz</option>
+                                </select>
+                            </div>
+
+                            {/* Sort By Filter */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Saralash
+                                </label>
+                                <select
+                                    value={filters.sortBy}
+                                    onChange={(e) => handleFilterChange({...filters, sortBy: e.target.value})}
+                                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                                >
+                                    <option value="name">Nom bo'yicha</option>
+                                    <option value="rating">Reyting bo'yicha</option>
+                                    <option value="comments">Sharhlar soni bo'yicha</option>
+                                </select>
+                            </div>
+
+                            {/* Reset Button */}
+                            <button
+                                onClick={() => {
+                                    const resetFilters = { rating: 0, sortBy: 'name', category: 'all' };
+                                    handleFilterChange(resetFilters);
+                                }}
+                                className="w-full py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                            >
+                                Filterni tozalash
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Services List */}
+                <div className="bg-[#eee] !space-y-2 overflow-y-auto p-2 mt-[10px] max-h-[calc(100vh-180px)]">
+                    {loading ? (
+                        <div className="flex justify-center items-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                        </div>
+                    ) : filtered.length > 0 ? (
+                        filtered.map((item) => (
+                            <div key={item.id}>
+                                {isMobile ? (
+                                    <ServicesCardMini item={item} />
+                                ) : (
+                                    <ServicesCard item={item} />
+                                )}
+                            </div>
+                        ))
+                    ) : (
+                        <div className="flex flex-col justify-center items-center py-8 text-gray-600">
+                            <Search size={48} className="mb-4 text-gray-400" />
+                            <h2 className="text-lg font-medium">Ma'lumot topilmadi</h2>
+                            <p className="text-sm">Qidiruv shartlarini o'zgartiring</p>
+                        </div>
+                    )}
                 </div>
             </div>
             <Footer />

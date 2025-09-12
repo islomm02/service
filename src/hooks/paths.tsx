@@ -1,16 +1,18 @@
+import Comments from "../pages/Comments"
 import Home from "../pages/Home"
 import Menu from "../pages/Menu"
 import ServiceMore from "../pages/ServiceMore"
 import Services from "../pages/Services"
-import Settings from "../pages/Settings"
+import Profile from "../pages/Profile"
 
 export const paths = {
     home: "/",
-    setting: '/settings',
+    profile: '/profile',
     menu: "/menu",
     store: "/store",
     services: "/services",
     serviceSingle: "/services/:id",
+    servicesComments: "/services/:id/comments",
     notofund: "*"
 }
 
@@ -24,8 +26,8 @@ export const RoutesList = [
     },
     {
         id: 2,
-        path: paths.setting,
-        element: <Settings/>
+        path: paths.profile,
+        element: <Profile/>
     },
     {
         id: 3,
@@ -46,5 +48,10 @@ export const RoutesList = [
         id: 6,
         path: paths.store,
         element: <Menu/>
+    },
+    {
+        id: 7,
+        path: paths.servicesComments,
+        element: <Comments/>
     }
 ]

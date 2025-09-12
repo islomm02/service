@@ -27,14 +27,14 @@ const Footer = () => {
   }, [location.pathname]);
 
   return (
-    <footer className="fixed border-t-[1px] border-[#ECECEC] bottom-1 left-1 right-1 bg-white/50 backdrop-blur-md flex justify-around items-center h-16 rounded-xl shadow-lg z-50">
+    <footer className="fixed border-t-[1px] border-[#ECECEC] bottom-1 left-1 right-1 bg-white/50 backdrop-blur-lg flex justify-around items-center h-16 rounded-xl shadow-lg z-50">
       <div
         onClick={() => {
           navigate("/");
           setActive("asosiy");
         }}
         className={`flex cursor-pointer ${
-          active === "asosiy" ? "text-[#3478F7]" : "text-[#637D92]"
+          active === "asosiy" ? "text-[#3478F7]" : "text-[#000]"
         } flex-col items-center p-2`}
       >
         {active === "asosiy" ? <HomeIconActive /> : <HomeIcon />}
@@ -47,7 +47,7 @@ const Footer = () => {
           setActive("services");
         }}
         className={`flex cursor-pointer ${
-          active === "services" ? "text-[#3478F7]" : "text-[#637D92]"
+          active === "services" ? "text-[#3478F7]" : "text-[#000]"
         } flex-col items-center p-2`}
       >
         {active === "clients" ? <Car /> : <Car />}
@@ -60,7 +60,7 @@ const Footer = () => {
           setActive("store");
         }}
         className={`flex cursor-pointer ${
-          active === "store" ? "text-[#3478F7]" : "text-[#637D92]"
+          active === "store" ? "text-[#3478F7]" : "text-[#000]"
         } flex-col items-center p-2`}
       >
         {active === "store" ? <Store /> : <LucideStore />}
@@ -69,11 +69,11 @@ const Footer = () => {
 
       <div
         onClick={() => {
-          navigate("/settings");
+          navigate("/profile");
           setActive("settings");
         }}
         className={`flex cursor-pointer ${
-          active === "settings" ? "text-[#3478F7]" : "text-[#637D92]"
+          active === "settings" ? "text-[#3478F7]" : "text-[#000]"
         } flex-col items-center p-2`}
       >
         {active === "settings" ? <User2 /> : <User2 />}
