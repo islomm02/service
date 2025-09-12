@@ -6,7 +6,7 @@ export const categories: Category[] = [
     name: "Spare Parts",
     slug: "spare-parts",
     description: "High-quality automotive spare parts",
-    image: "/automotive-spare-parts.jpg",
+    image: "/CarImage/automotive-spare-parts.jpg",
     productCount: 156,
   },
   {
@@ -14,7 +14,7 @@ export const categories: Category[] = [
     name: "Oil",
     slug: "oil",
     description: "Engine oils and lubricants",
-    image: "/engine-oil-bottles.jpg",
+    image: "/CarImage/engine-oil-bottles.jpg",
     productCount: 89,
   },
   {
@@ -22,7 +22,7 @@ export const categories: Category[] = [
     name: "Batteries",
     slug: "batteries",
     description: "Car batteries and electrical components",
-    image: "/car-battery.png",
+    image: "/CarImage/car-battery.png",
     productCount: 45,
   },
   {
@@ -30,7 +30,7 @@ export const categories: Category[] = [
     name: "Tires",
     slug: "tires",
     description: "Premium tires for all vehicle types",
-    image: "/car-tires-stack.jpg",
+    image: "/CarImage/car-tires-stack.jpg",
     productCount: 78,
   },
   {
@@ -38,7 +38,7 @@ export const categories: Category[] = [
     name: "Filters",
     slug: "filters",
     description: "Air, oil, and fuel filters",
-    image: "/automotive-filters.jpg",
+    image: "/CarImage/automotive-filters.jpg",
     productCount: 92,
   },
 ]
@@ -56,7 +56,11 @@ export const products: Product[] = [
     category: "Spare Parts",
     brand: "Brembo",
     sku: "BP-001-CER",
-    images: ["/ceramic-brake-pads-set.jpg", "/brake-pad-installation.jpg", "/brake-pad-close-up.jpg"],
+    images: [
+      "/CarImage/ceramic-brake-pads-set.jpg",
+      "/CarImage/brake-pad-installation.jpg",
+      "/CarImage/brake-pad-close-up.jpg"
+    ],
     rating: 4.8,
     reviewCount: 124,
     inStock: true,
@@ -71,6 +75,8 @@ export const products: Product[] = [
     compatibility: ["BMW 3 Series", "Audi A4", "Mercedes C-Class", "Toyota Camry"],
     warranty: "2 years or 50,000 km",
     certifications: ["ISO 9001", "ECE R90"],
+    reviews: 124,
+    stock: 25,
   },
   {
     id: "2",
@@ -82,7 +88,11 @@ export const products: Product[] = [
     category: "Oil",
     brand: "Mobil 1",
     sku: "OIL-5W30-4L",
-    images: ["/synthetic-motor-oil-bottle.jpg", "/engine-oil-pouring.jpg", "/oil-viscosity-chart.jpg"],
+    images: [
+      "/CarImage/synthetic-motor-oil-bottle.jpg",
+      "/CarImage/engine-oil-pouring.jpg",
+      "/CarImage/oil-viscosity-chart.jpg"
+    ],
     rating: 4.9,
     reviewCount: 89,
     inStock: true,
@@ -97,6 +107,8 @@ export const products: Product[] = [
     compatibility: ["Most gasoline engines", "Turbocharged engines", "High-mileage vehicles"],
     warranty: "1 year",
     certifications: ["API SN Plus", "ACEA A3/B4"],
+    reviews: 89,
+    stock: 50,
   },
   {
     id: "3",
@@ -110,7 +122,11 @@ export const products: Product[] = [
     category: "Batteries",
     brand: "Optima",
     sku: "BAT-AGM-70",
-    images: ["/agm-car-battery.jpg", "/battery-terminals-close-up.jpg", "/battery-installation.jpg"],
+    images: [
+      "/CarImage/agm-car-battery.jpg",
+      "/CarImage/battery-terminals-close-up.jpg",
+      "/CarImage/battery-installation.jpg"
+    ],
     rating: 4.7,
     reviewCount: 67,
     inStock: true,
@@ -125,6 +141,8 @@ export const products: Product[] = [
     compatibility: ["Most passenger cars", "Light commercial vehicles", "SUVs"],
     warranty: "3 years",
     certifications: ["CE", "ISO 14001"],
+    reviews: 67,
+    stock: 15,
   },
   {
     id: "4",
@@ -135,7 +153,11 @@ export const products: Product[] = [
     category: "Tires",
     brand: "Michelin",
     sku: "TIRE-AS-225-60-16",
-    images: ["/all-season-tire-tread.jpg", "/tire-sidewall-details.jpg", "/tire-on-wheel.jpg"],
+    images: [
+      "/CarImage/all-season-tire-tread.jpg",
+      "/CarImage/tire-sidewall-details.jpg",
+      "/CarImage/tire-on-wheel.jpg"
+    ],
     rating: 4.6,
     reviewCount: 156,
     inStock: true,
@@ -150,6 +172,8 @@ export const products: Product[] = [
     compatibility: ["Mid-size sedans", "Crossover SUVs", "Station wagons"],
     warranty: "5 years or 80,000 km",
     certifications: ["DOT", "ECE"],
+    reviews: 156,
+    stock: 32,
   },
 ]
 

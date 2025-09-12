@@ -18,6 +18,8 @@ export interface Product {
   compatibility: string[]
   warranty: string
   certifications: string[]
+  reviews: number
+  stock: number
 }
 
 export interface Category {
