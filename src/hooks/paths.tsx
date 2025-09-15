@@ -4,6 +4,8 @@ import Menu from "../pages/Menu"
 import ServiceMore from "../pages/ServiceMore"
 import Services from "../pages/Services"
 import Profile from "../pages/Profile"
+import Login from "../pages/Login"
+import Register from "../pages/Register"
 
 export const paths = {
     home: "/",
@@ -11,6 +13,8 @@ export const paths = {
     menu: "/menu",
     store: "/store",
     services: "/services",
+    login: "/login",
+    register: "/register",
     serviceSingle: "/services/:id",
     servicesComments: "/services/:id/comments",
     notofund: "*"
@@ -53,5 +57,15 @@ export const RoutesList = [
         id: 7,
         path: paths.servicesComments,
         element: <Comments/>
+    },
+    {
+        id: 8,
+        path: paths.login,
+        element: <Login/>
+    },
+    {
+        id: 9,
+        path: paths.register,
+        element: <Register/>
     }
 ]
