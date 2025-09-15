@@ -148,7 +148,7 @@ export function QuickViewModal({
               </div>
 
               <div className="flex gap-2">
-                <Button className="flex-1 bg-orange-500 hover:bg-orange-600 text-white">
+                <Button className="flex-1 bg-primary hover:bg-orange-600 text-white">
                   <ShoppingCart className="w-4 h-4 mr-2" />
                   Add to Cart
                 </Button>
