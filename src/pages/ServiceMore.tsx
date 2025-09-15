@@ -16,7 +16,7 @@ import {
     ChevronRight,
 } from "lucide-react";
 import Footer from "../module/footer";
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import Rate from "../components/Rate";
 import { TelegramIcon } from "../assets/icons";
 import { YMaps, Map, Placemark } from "react-yandex-maps";
@@ -52,6 +52,49 @@ const ServiceMore = () => {
     const [comments, setComments] = useState<CommentType[]>([]);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
+    // Format time helper function
+    const formatTime = (timeString: string) => {
+        if (!timeString) return '';
+        // If already in HH:MM format, return as is
+        if (timeString.match(/^\d{1,2}:\d{2}$/)) {
+            return timeString;
+        }
+        // If in HH:MM:SS format, remove seconds
+        if (timeString.match(/^\d{1,2}:\d{2}:\d{2}$/)) {
+            return timeString.slice(0, 5);
+        }
+        // If in other format, try to parse and format
+        try {
+            const date = new Date(`1970-01-01T${timeString}`);
+            return date.toTimeString().slice(0, 5);
+        } catch {
+            return timeString;
+        }
+    };
+
+    // Calculate if service is currently open
+    const isOpen = useMemo(() => {
+        if (!service) return false;
+
+        const now = new Date();
+        const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+        const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+
+        // Convert Sunday (0) to 7 to match the working_days format [1,2,3,4,5,6,7]
+        const currentDayFormatted = currentDay === 0 ? 7 : currentDay;
+
+        // Check if today is a working day
+        const isWorkingDay = service.properties.working_days.includes(currentDayFormatted);
+
+        if (!isWorkingDay) return false;
+
+        // Check if current time is within working hours
+        const startTime = formatTime(service.properties.start_time);
+        const endTime = formatTime(service.properties.end_time);
+
+        return currentTime >= startTime && currentTime <= endTime;
+    }, [service]);
+
     const nextImage = () => {
         if (
             service?.properties.images &&
@@ -78,7 +121,7 @@ const ServiceMore = () => {
         const fetchService = async () => {
             try {
                 const res = await axios.get(`${API}/api/service/${id}`);
-                // console.log(res.data.data);
+                console.log(res.data.data);
                 setService(res.data.data);
             } catch (error) {
                 console.log(error);
@@ -93,7 +136,7 @@ const ServiceMore = () => {
             }
         };
         fetchService();
-    }, []);
+    }, [id]);
 
     const createRoute = useCallback(() => {
         if (
@@ -414,16 +457,16 @@ const ServiceMore = () => {
                                 console.log(
                                     "No geocoding results found, using fallback"
                                 );
-                                setAddress("Toshkent shahar");
+                                setAddress("Joy nomi topilmadi");
                             }
                         })
                         .catch((error: any) => {
                             console.error("Geocoding error:", error);
-                            setAddress("Toshkent shahar");
+                            setAddress("Joy nomi topilmadi");
                         });
                 } catch (error) {
                     console.error("Geocoding setup error:", error);
-                    setAddress("Toshkent shahar");
+                    setAddress("Joy nomi topilmadi");
                 }
             });
         }
@@ -684,7 +727,7 @@ const ServiceMore = () => {
                     )}
                 </div>
 
-                {/* Content */}
+                
 
                 <div className=" px-4 -mt-6 relative z-10">
                     {/* Main Info Card */}
@@ -721,9 +764,9 @@ const ServiceMore = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="bg-green-100 px-3 py-1 rounded-full">
-                                <span className="text-green-800 text-sm font-medium">
-                                    Ochiq
+                            <div className={`px-3 py-1 rounded-full ${isOpen ? 'bg-green-100' : 'bg-red-100'}`}>
+                                <span className={`text-sm font-medium ${isOpen ? 'text-green-800' : 'text-red-800'}`}>
+                                    {isOpen ? 'Ochiq' : 'Yopiq'}
                                 </span>
                             </div>
                         </div>
@@ -737,7 +780,7 @@ const ServiceMore = () => {
                                 <div>
                                     <div className="font-medium">Ish vaqti</div>
                                     <div className="text-sm text-gray-600">
-                                        09:00 - 18:00
+                                        {formatTime(service.properties.start_time)} - {formatTime(service.properties.end_time)}
                                     </div>
                                 </div>
                             </div>
@@ -749,17 +792,17 @@ const ServiceMore = () => {
                                 <div>
                                     <div className="font-medium">Manzil</div>
                                     <div className="text-sm text-gray-600">
-                                        Toshkent sh.
+                                        {service.properties.address}
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-3 gap-3">
-                            <button className="bg-blue-600 text-white px-4 py-3 rounded-xl text-[10px] font-semibold flex items-center justify-center hover:bg-blue-700 transition-colors">
+                            <a href={`tel:+${service.properties.phone_number}`} className="bg-blue-600 text-white px-4 py-3 rounded-xl text-[10px] font-semibold flex items-center justify-center hover:bg-blue-700 transition-colors">
                                 <Phone className="mr-2 w-5 h-5 " />
                                 Qo'ng'iroq qilish
-                            </button>
+                            </a>
                             <button className="bg-gray-100 text-gray-700 gap-1 sm:gap-3 text-[14px] px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-gray-200 transition-colors">
                                 <TelegramIcon className="w-4 h-4" />
                                 Telegram
@@ -966,8 +1009,8 @@ const ServiceMore = () => {
                                             center: service.geometry
                                                 .coordinates,
                                             zoom: 15,
-                                            behaviors: [],
-                                            controls: [],
+                                            behaviors: ["default", "scrollZoom"],
+                                            controls: ["zoomControl", "fullscreenControl"],
                                         }}
                                         options={{
                                             suppressMapOpenBlock: true,

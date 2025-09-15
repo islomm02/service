@@ -12,7 +12,7 @@ import {
 import Footer from "../module/footer";
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
-import type { Service, ServiceList } from "../types";
+import type {  ServiceList } from "../types";
 import { API } from "../hooks/getApi";
 
 const Home = () => {
