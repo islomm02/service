@@ -19,8 +19,7 @@ import { useState } from "react";
 import {useCookies} from "react-cookie"
 import Footer from "../module/footer";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { API } from "../hooks/getApi";
+
 
 interface UserType {
   id: number;
@@ -78,9 +77,9 @@ const Profile = () => {
   };
 
   const handleUpdate = () => {
-    const updateUser = async() => {
-      // const res = await axios.patch(`${API}/api/userx/${menubar.id}`)
-    }
+    // const updateUser = async() => {
+    //   // const res = await axios.patch(`${API}/api/userx/${menubar.id}`)
+    // }
     setEditableFields({ full_name: false, phone: false });
     setShowEditModal(false);
   };

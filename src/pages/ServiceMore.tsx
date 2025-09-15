@@ -200,6 +200,7 @@ const ServiceMore = () => {
                 }
 
                 try {
+                    // @ts-ignore
                     const instructions = await extractNavigationInstructions(
                         multiRoute
                     );
@@ -414,7 +415,7 @@ const ServiceMore = () => {
         });
     };
 
-    // Generate instruction text fallback
+    // @ts-ignore
     const generateInstructionText = (segment: any, index: number): string => {
         const action = segment.getAction?.() || "continue";
         const distance = Math.round(segment.getDistance?.() || 0);
