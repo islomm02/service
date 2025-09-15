@@ -4,14 +4,15 @@ import { Search, SlidersHorizontal, Radar, X } from "lucide-react";
 
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
-import { data } from "../hooks/array";
-import type { Service } from "../types";
+import type { Service, ServiceList } from "../types";
+import axios from "axios";
+import { API } from "../hooks/getApi";
 
 
 const Services = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
-    const [filtered, setFiltered] = useState<Service[]>([]);
+    const [filtered, setFiltered] = useState<ServiceList[]>([]);
     const [isMobile, setIsMobile] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
     const [filters, setFilters] = useState({
@@ -21,7 +22,7 @@ const Services = () => {
     });
 
     useEffect(() => {
-        // Mobile detection
+        
         const checkMobile = () => {
             setIsMobile(window.innerWidth < 768);
         };
@@ -38,28 +39,34 @@ const Services = () => {
     }, []);
 
     useEffect(() => {
-        const results = applyFilters();
-        setFiltered(results);
-    }, [filters]);
+        const fetchService = async () => {
+            const res = await axios.get(`${API}/api/service/`);
+            console.log(res.data.data);
+            
+            setFiltered(res.data.data)
+            
+        };
+        fetchService();
+        
+    }, []);
 
     const applyFilters = (searchValue: string = search) => {
-        let results = data;
 
         // Apply search filter
         if (searchValue.trim() !== "") {
-            results = results.filter(item =>
+            setFiltered(filtered.filter(item =>
                 item.name.toLowerCase().includes(searchValue.toLowerCase()) ||
                 (item.description && item.description.toLowerCase().includes(searchValue.toLowerCase()))
-            );
+            ))
         }
 
         // Apply rating filter
         if (filters.rating > 0) {
-            results = results.filter(item => item.average_rating >= filters.rating);
+            setFiltered(filtered.filter(item => item.average_rating >= filters.rating))
         }
 
         // Apply sorting
-        results.sort((a, b) => {
+        filtered.sort((a, b) => {
             switch (filters.sortBy) {
                 case 'rating':
                     return b.average_rating - a.average_rating;
@@ -71,7 +78,7 @@ const Services = () => {
             }
         });
 
-        return results;
+        return filtered;
     };
 
     const handleSearch = (e: any) => {
@@ -225,10 +232,11 @@ const Services = () => {
                         filtered.map((item) => (
                             <div key={item.id}>
                                 {isMobile ? (
-                                    <ServicesCardMini item={item} />
+                                    <ServicesCardMini key={item.id} item={item} />
                                 ) : (
-                                    <ServicesCard item={item} />
+                                    <ServicesCard key={item.id} item={item} />
                                 )}
+                                
                             </div>
                         ))
                     ) : (

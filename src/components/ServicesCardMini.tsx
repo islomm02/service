@@ -9,7 +9,7 @@ const ServicesCardMini = ({ item }: { item: any }) => {
       
       <img
         src={
-          (item.images && item.images.length > 0 ? item.images[0].image : null) ||
+          (item.properties.images && item.properties.images.length > 0 ? item.properties.images[0].image : null) ||
           item.img ||
           `https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6x5nM5T2YzwB-nFX64UVA5ZArGU6w_p4olg&s`
         }
@@ -20,21 +20,21 @@ const ServicesCardMini = ({ item }: { item: any }) => {
       {/* Content */}
       <div className="flex flex-col justify-between flex-1 min-w-0">
         <div>
-          <h3 className="font-semibold text-sm text-gray-900 line-clamp-1">{item.name}</h3>
+          <h3 className="font-semibold text-sm text-gray-900 line-clamp-1">{item.properties.name}</h3>
           <p className="text-xs text-gray-600 mt-1 line-clamp-1">
-            {item.description}
+            {item.properties.description}
           </p>
         </div>
 
         <div className="flex items-center justify-between mt-2">
           <div className="flex items-center gap-3 text-xs text-gray-500">
             <span className="flex items-center gap-1">
-              <Rate showLabel={false} value={item.average_rating || item.star} readOnly size="small" />
-              {item.average_rating || item.star}
+              <Rate showLabel={false} value={item.properties.average_rating || item.star} readOnly size="small" />
+              {item.properties.average_rating || item.star}
             </span>
             <span className="flex items-center gap-1">
               <MessageCircleMore size={12} />
-              {item.review_count || item.comment}
+              {item.properties.review_count || item.comment}
             </span>
           </div>
           

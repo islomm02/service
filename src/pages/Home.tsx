@@ -12,7 +12,7 @@ import {
 import Footer from "../module/footer";
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
-import type { Service } from "../types";
+import type { Service, ServiceList } from "../types";
 import { API } from "../hooks/getApi";
 
 const Home = () => {
@@ -26,7 +26,7 @@ const Home = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [filtered, setFiltered] = useState<any[]>([]);
-    const [locations2, setLocations2] = useState<Service[]>([]);
+    const [locations2, setLocations2] = useState<ServiceList[]>([]);
 
     const [isMobile, setIsMobile] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
@@ -156,97 +156,98 @@ const Home = () => {
 
     useEffect(() => {
         const fetchService = async () => {
-            // const res = await axios.get(`${API}/api/service/`);
-            // console.log(res.data.data);
-            // setLocations2(res.data.data);
-            const data = [
-                {
-                    id: 2,
-                    name: "Customer Service",
-                    description: "zor zor zor",
-                    address: "Toashkent",
-                    phone_number: "9987654321",
-                    start_time: "09:00:00",
-                    end_time: "18:00:00",
-                    working_days: [1, 2, 3, 4, 5],
-                    category: {
-                        id: 1,
-                        name: "Shina yamash",
-                        slug: "shina-yamash",
-                    },
-                    owner: "Murod",
-                    status: "enabled",
-                    is_active: true,
-                    created_at: "2025-09-11T16:46:23.648781+05:00",
-                    images: [
-                        {
-                            id: 1,
-                            image: "http://192.168.95.182:8000/media/service_images/2025/09/12/avto.jpg",
-                            image_url:
-                                "/media/service_images/2025/09/12/avto.jpg",
-                            created_at: "2025-09-12T12:29:36.557302+05:00",
-                            is_active: true,
-                        },
-                    ],
-                    distance: null,
-                    lat: 45.887442,
-                    lon: 64.898831,
-                    average_rating: 1.0,
-                    review_count: 1,
-                },
-                {
-                    id: 1,
-                    name: "string",
-                    description: "string",
-                    address: "string",
-                    phone_number: "",
-                    start_time: "09:00:00",
-                    end_time: "18:00:00",
-                    working_days: [1, 2, 3, 4, 5],
-                    category: {
-                        id: 1,
-                        name: "Shina yamash",
-                        slug: "shina-yamash",
-                    },
-                    owner: "string",
-                    status: "enabled",
-                    is_active: true,
-                    created_at: "2025-09-10T12:27:30.352836+05:00",
-                    images: [],
-                    distance: null,
-                    lat: 41.3476,
-                    lon: 69.352569,
-                    average_rating: 5.0,
-                    review_count: 1,
-                },
-                {
-                    id: 3,
-                    name: "Test",
-                    description: "string test",
-                    address: "string test",
-                    phone_number: "9987654321",
-                    start_time: "08:00:00",
-                    end_time: "12:59:00",
-                    working_days: [1, 2, 5, 6, 7],
-                    category: {
-                        id: 1,
-                        name: "Shina yamash",
-                        slug: "shina-yamash",
-                    },
-                    owner: "Murod",
-                    status: "enabled",
-                    is_active: true,
-                    created_at: "2025-09-11T18:04:04.367577+05:00",
-                    images: [],
-                    distance: null,
-                    lat: 45.446041,
-                    lon: 65.242951,
-                    average_rating: 0,
-                    review_count: 0,
-                },
-            ];
+            const res = await axios.get(`${API}/api/service/`);
+            console.log(res.data.data);
+            setLocations2(res.data.data);
+            setFiltered(res.data.data)
+            // const data = [
+            //     {
+            //         id: 2,
+            //         name: "Customer Service",
+            //         description: "zor zor zor",
+            //         address: "Toashkent",
+            //         phone_number: "9987654321",
+            //         start_time: "09:00:00",
+            //         end_time: "18:00:00",
+            //         working_days: [1, 2, 3, 4, 5],
+            //         category: {
+            //             id: 1,
+            //             name: "Shina yamash",
+            //             slug: "shina-yamash",
+            //         },
+            //         owner: "Murod",
+            //         status: "enabled",
+            //         is_active: true,
+            //         created_at: "2025-09-11T16:46:23.648781+05:00",
+            //         images: [
+            //             {
+            //                 id: 1,
+            //                 image: "http://192.168.95.182:8000/media/service_images/2025/09/12/avto.jpg",
+            //                 image_url:
+            //                     "/media/service_images/2025/09/12/avto.jpg",
+            //                 created_at: "2025-09-12T12:29:36.557302+05:00",
+            //                 is_active: true,
+            //             },
+            //         ],
+            //         distance: null,
+            //         lat: 45.887442,
+            //         lon: 64.898831,
+            //         average_rating: 1.0,
+            //         review_count: 1,
+            //     },
+            //     {
+            //         id: 1,
+            //         name: "string",
+            //         description: "string",
+            //         address: "string",
+            //         phone_number: "",
+            //         start_time: "09:00:00",
+            //         end_time: "18:00:00",
+            //         working_days: [1, 2, 3, 4, 5],
+            //         category: {
+            //             id: 1,
+            //             name: "Shina yamash",
+            //             slug: "shina-yamash",
+            //         },
+            //         owner: "string",
+            //         status: "enabled",
+            //         is_active: true,
+            //         created_at: "2025-09-10T12:27:30.352836+05:00",
+            //         images: [],
+            //         distance: null,
+            //         lat: 41.3476,
+            //         lon: 69.352569,
+            //         average_rating: 5.0,
+            //         review_count: 1,
+            //     },
+            //     {
+            //         id: 3,
+            //         name: "Test",
+            //         description: "string test",
+            //         address: "string test",
+            //         phone_number: "9987654321",
+            //         start_time: "08:00:00",
+            //         end_time: "12:59:00",
+            //         working_days: [1, 2, 5, 6, 7],
+            //         category: {
+            //             id: 1,
+            //             name: "Shina yamash",
+            //             slug: "shina-yamash",
+            //         },
+            //         owner: "Murod",
+            //         status: "enabled",
+            //         is_active: true,
+            //         created_at: "2025-09-11T18:04:04.367577+05:00",
+            //         images: [],
+            //         distance: null,
+            //         lat: 45.446041,
+            //         lon: 65.242951,
+            //         average_rating: 0,
+            //         review_count: 0,
+            //     },
+            // ];
             
-            setLocations2(data)
+            // setLocations2(res.data.data)
         };
         fetchService();
         // setLocations2()
@@ -571,7 +572,7 @@ const Home = () => {
                             />
                         )}
 
-                        {filtered.map((location: Service, index) => (
+                        {filtered.map((location: ServiceList, index) => (
                             <Placemark
                                 key={index}
                                 geometry={[location.lat, location.lon]}
