@@ -36,7 +36,7 @@ const Home = () => {
         district: "all",
     });
 
-    //  const locations2 = [
+    
     //   {
     //     id: 1,
     //     coords: [41.3275, 69.2817],

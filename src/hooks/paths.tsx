@@ -1,3 +1,4 @@
+
 import Comments from "../pages/Comments"
 import Home from "../pages/Home"
 import Menu from "../pages/Menu"
@@ -19,7 +20,6 @@ export const paths = {
     servicesComments: "/services/:id/comments",
     notofund: "*"
 }
-
 
 
 export const RoutesList = [
