@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { YMaps, Map, Placemark } from "react-yandex-maps";
 import {
@@ -13,7 +12,6 @@ import Footer from "../module/footer";
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
 import type { Service } from "../types";
-import { API } from "../hooks/getApi";
 
 const Home = () => {
     const navigate = useNavigate();
