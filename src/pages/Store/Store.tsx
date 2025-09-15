@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Grid3x3, LayoutList, Settings2 } from "lucide-react";
 import { ContactInfo } from "@/components/contact-info";
 import { PaymentMethods } from "@/components/PaymentMethods";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductCard } from "@/components/ProductCard";
 
 export const Store = () => {
@@ -247,56 +247,61 @@ export const Store = () => {
             )}
           </main>
         </div>
-
-        {/* Features Section */}
-        <section className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                🚚 Free Delivery
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Free delivery on orders over $100. Fast and reliable shipping
-                across Uzbekistan.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                🔧 Expert Installation
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Professional installation services available. Our certified
-                technicians ensure perfect fit.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                ✅ Quality Guarantee
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                All products come with manufacturer warranty. 30-day return
-                policy on all items.
-              </p>
-            </CardContent>
-          </Card>
-        </section>
       </main>
-      <Footer />
-      <ContactInfo shop={shopInfo} showMap />
+      <div className="container flex flex-col md:flex-row gap-8 mx-auto px-4 py-8 md:py-12 justify-center">
+        <div className="w-full md:w-1/2">
+          <ContactInfo shop={shopInfo} showMap />
+        </div>
+        <div className="w-full md:w-1/2">
+          <PaymentMethods methods={shopInfo.paymentMethods} />
+          {/* Features Section */}
+          <section className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  🚚 Free Delivery
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Free delivery on orders over $100. Fast and reliable shipping
+                  across Uzbekistan.
+                </p>
+              </CardContent>
+            </Card>
 
-      <PaymentMethods methods={shopInfo.paymentMethods} />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  🔧 Expert Installation
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Professional installation services available. Our certified
+                  technicians ensure perfect fit.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  ✅ Quality Guarantee
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  All products come with manufacturer warranty. 30-day return
+                  policy on all items.
+                </p>
+              </CardContent>
+            </Card>
+          </section>
+        </div>
+      </div>
+
+      <Footer />
     </div>
   );
 };
