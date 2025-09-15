@@ -4,14 +4,16 @@ import { Search, SlidersHorizontal, Radar, X } from "lucide-react";
 
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
-import { data } from "../hooks/array";
-import type { Service } from "../types";
+import type { Service, ServiceList } from "../types";
+import axios from "axios";
+import { API } from "../hooks/getApi";
 
 
 const Services = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
-    const [filtered, setFiltered] = useState<Service[]>([]);
+    const [allServices, setAllServices] = useState<ServiceList[]>([]);
+    const [filtered, setFiltered] = useState<ServiceList[]>([]);
     const [isMobile, setIsMobile] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
     const [filters, setFilters] = useState({
@@ -20,8 +22,12 @@ const Services = () => {
         category: 'all'
     });
 
+    // Pagination states
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(6); // 6 items per page
+
     useEffect(() => {
-        // Mobile detection
+        
         const checkMobile = () => {
             setIsMobile(window.innerWidth < 768);
         };
@@ -38,12 +44,20 @@ const Services = () => {
     }, []);
 
     useEffect(() => {
-        const results = applyFilters();
-        setFiltered(results);
-    }, [filters]);
+        const fetchService = async () => {
+            const res = await axios.get(`${API}/api/service/`);
+            console.log(res.data.data);
+
+            setAllServices(res.data.data);
+            setFiltered(res.data.data);
+
+        };
+        fetchService();
+
+    }, []);
 
     const applyFilters = (searchValue: string = search) => {
-        let results = data;
+        let results = [...allServices];
 
         // Apply search filter
         if (searchValue.trim() !== "") {
@@ -74,23 +88,50 @@ const Services = () => {
         return results;
     };
 
+    // Pagination calculations
+    const totalPages = Math.ceil(filtered.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentItems = filtered.slice(startIndex, endIndex);
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+    };
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    const handlePrevPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
+
     const handleSearch = (e: any) => {
         const searchValue = e.target.value;
         setSearch(searchValue);
         setLoading(true);
-        
+        setCurrentPage(1); // Reset to first page when searching
+
         const results = applyFilters(searchValue);
         setFiltered(results);
-        
+
         setTimeout(() => setLoading(false), 300);
     };
 
     const handleFilterChange = (newFilters: any) => {
         setFilters(newFilters);
+        setCurrentPage(1); // Reset to first page when filtering
+        const results = applyFilters();
+        setFiltered(results);
     };
 
     const clearSearch = () => {
         setSearch("");
+        setCurrentPage(1); // Reset to first page when clearing search
         const results = applyFilters("");
         setFiltered(results);
     };
@@ -216,21 +257,92 @@ const Services = () => {
                 )}
 
                 {/* Services List */}
-                <div className="bg-[#eee] !space-y-2 overflow-y-auto p-2 mt-[10px] max-h-[calc(100vh-180px)]">
+                <div className="bg-[#eee] !space-y-2 p-2 mt-[10px]">
                     {loading ? (
                         <div className="flex justify-center items-center py-8">
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
                         </div>
                     ) : filtered.length > 0 ? (
-                        filtered.map((item) => (
-                            <div key={item.id}>
-                                {isMobile ? (
-                                    <ServicesCardMini item={item} />
-                                ) : (
-                                    <ServicesCard item={item} />
-                                )}
+                        <>
+                            {currentItems.map((item) => (
+                                <div key={item.id}>
+                                    {isMobile ? (
+                                        <ServicesCardMini key={item.id} item={item} />
+                                    ) : (
+                                        <ServicesCard key={item.id} item={item} />
+                                    )}
+                                </div>
+                            ))}
+
+                            {/* Pagination Controls */}
+                            {totalPages > 1 && (
+                                <div className="flex justify-center items-center gap-2 mt-6 mb-4">
+                                    {/* Previous Button */}
+                                    <button
+                                        onClick={handlePrevPage}
+                                        disabled={currentPage === 1}
+                                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                            currentPage === 1
+                                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                : 'bg-white text-gray-700 hover:bg-gray-50 shadow-sm'
+                                        }`}
+                                    >
+                                        Oldingi
+                                    </button>
+
+                                    {/* Page Numbers */}
+                                    <div className="flex gap-1">
+                                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                                            // Show first page, last page, current page, and pages around current page
+                                            if (
+                                                page === 1 ||
+                                                page === totalPages ||
+                                                (page >= currentPage - 1 && page <= currentPage + 1)
+                                            ) {
+                                                return (
+                                                    <button
+                                                        key={page}
+                                                        onClick={() => handlePageChange(page)}
+                                                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                                            currentPage === page
+                                                                ? 'bg-blue-600 text-white shadow-sm'
+                                                                : 'bg-white text-gray-700 hover:bg-gray-50 shadow-sm'
+                                                        }`}
+                                                    >
+                                                        {page}
+                                                    </button>
+                                                );
+                                            } else if (page === currentPage - 2 || page === currentPage + 2) {
+                                                return (
+                                                    <span key={page} className="px-2 py-2 text-gray-400">
+                                                        ...
+                                                    </span>
+                                                );
+                                            }
+                                            return null;
+                                        })}
+                                    </div>
+
+                                    {/* Next Button */}
+                                    <button
+                                        onClick={handleNextPage}
+                                        disabled={currentPage === totalPages}
+                                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                            currentPage === totalPages
+                                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                : 'bg-white text-gray-700 hover:bg-gray-50 shadow-sm'
+                                        }`}
+                                    >
+                                        Keyingi
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Results Info */}
+                            <div className="text-center text-sm text-gray-500 mt-2 mb-4">
+                                {filtered.length} tadan {startIndex + 1}-{Math.min(endIndex, filtered.length)} ko'rsatilmoqda
                             </div>
-                        ))
+                        </>
                     ) : (
                         <div className="flex flex-col justify-center items-center py-8 text-gray-600">
                             <Search size={48} className="mb-4 text-gray-400" />
