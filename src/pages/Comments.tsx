@@ -24,7 +24,7 @@ const Comments = () => {
                         <ArrowLeft size={24} className="text-gray-700" />
                     </button>
                     <h1 className="text-lg text-center  font-semibold text-gray-900 truncate">
-                        {service?.name}
+                        {service?.properties.name}
                     </h1>
                     <div></div>
                 </div>
@@ -32,5 +32,7 @@ const Comments = () => {
         </div>
     );
 };
+
+
 
 export default Comments;
