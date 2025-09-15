@@ -1,3 +1,4 @@
+
 import Home from "../pages/Home";
 import Menu from "../pages/Menu";
 import ServiceMore from "../pages/ServiceMore";
@@ -60,4 +61,5 @@ export const RoutesList = [
     path: paths.productdetails,
     element: <ProductDetailPage/>
   }
-];
+]
+
