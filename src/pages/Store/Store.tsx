@@ -3,7 +3,6 @@ import Footer from "@/module/footer";
 import { useMemo, useState } from "react";
 import type { FilterOptions } from "@/types";
 import { products, categories, shopInfo } from "@/data/sampleData";
-import { Badge } from "@/components/ui/badge";
 import { CategoryFilter } from "@/components/category-filter";
 import { Button } from "@/components/ui/button";
 import { Grid3x3, LayoutList, Settings2 } from "lucide-react";
@@ -119,19 +118,8 @@ export const Store = () => {
             AvtoServis Online
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Your trusted partner for automotive parts and services. Quality
-            guaranteed, prices you'll love.
+            Avtomobil qismlari va xizmatlari bo'yicha ishonchli hamkoringiz. Sifat kafolatlangan, narxlar sizga yoqadi.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            {categories.slice(0, 4).map((category) => (
-              <Badge
-                key={category.id}
-                variant="outline"
-                className="px-4 py-2 text-sm">
-                {category.name} ({category.productCount})
-              </Badge>
-            ))}
-          </div>
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -140,7 +128,7 @@ export const Store = () => {
             className={`lg:col-span-1 ${
               showFilters ? "block" : "hidden lg:block"
             }`}>
-            <div className="space-y-6">
+            <div className="space-y-6 mt-0 lg:mt-16">
               <CategoryFilter
                 categories={categories}
                 brands={brands}
@@ -163,12 +151,13 @@ export const Store = () => {
                   <Settings2 className="w-4 h-4 mr-2" />
                   Filters
                 </Button>
-
-                <p className="text-sm text-muted-foreground">
-                  Showing {filteredProducts.length} of {products.length}{" "}
-                  products
-                  {searchQuery && <span> for "{searchQuery}"</span>}
-                </p>
+                {/*showing properly*/}
+                {/*<p className="text-sm text-muted-foreground">*/}
+                {/*  Showing {filteredProducts.length} of {products.length}{" "}*/}
+                {/*  products*/}
+                {/*  {searchQuery && <span> for "{searchQuery}"</span>}*/}
+                {/*</p>*/}
+                
               </div>
 
               <div className="flex items-center gap-2">
@@ -176,7 +165,7 @@ export const Store = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2 border border-border rounded-md text-sm bg-background">
+                  className="px-4 py-2 border border-border rounded-md text-sm bg-background">
                   <option value="name">Sort by Name</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
@@ -255,7 +244,7 @@ export const Store = () => {
         <div className="w-full md:w-1/2">
           <PaymentMethods methods={shopInfo.paymentMethods} />
           {/* Features Section */}
-          <section className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <section className="mt-16 grid grid-cols-2 gap-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
