@@ -7,7 +7,8 @@ import Settings from "../pages/Settings";
 import NotFound from "../pages/NotFound";
 import { Store } from "@/pages/Store/Store";
 import ProductDetailPage from "@/pages/Store/ProductDetailPage";
-import path from "path";
+// Cart page import qilish kerak bo'lsa
+// import Cart from "@/pages/Cart";
 
 export const paths = {
   home: "/",
@@ -16,7 +17,8 @@ export const paths = {
   store: "/store",
   services: "/services",
   serviceSingle: "/services/:id",
-  productdetails: "product/:id",
+  productdetails: "/product/:id", // Bu yerda / yetishmayotgan edi
+  cart: "/cart", // Cart route qo'shdim
   notfound: "*",
 };
 
@@ -53,13 +55,19 @@ export const RoutesList = [
   },
   {
     id: 7,
+    path: paths.productdetails,
+    element: <ProductDetailPage />
+  },
+  // Cart page qo'shish kerak bo'lsa
+  // {
+  //   id: 8,
+  //   path: paths.cart,
+  //   element: <Cart />
+  // },
+  {
+    id: 9,
     path: paths.notfound,
     element: <NotFound />,
   },
-  {
-    id:8,
-    path: paths.productdetails,
-    element: <ProductDetailPage/>
-  }
-]
 
+];
