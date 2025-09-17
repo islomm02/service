@@ -3,7 +3,6 @@ import Footer from "@/module/footer";
 import { useMemo, useState } from "react";
 import type { FilterOptions } from "@/types";
 import { products, categories, shopInfo } from "@/data/sampleData";
-import { Badge } from "@/components/ui/badge";
 import { CategoryFilter } from "@/components/category-filter";
 import { Button } from "@/components/ui/button";
 import { Grid3x3, LayoutList, Settings2 } from "lucide-react";
@@ -114,14 +113,14 @@ export const Store = () => {
       <Header onSearch={setSearchQuery}></Header>
       <main className="container mx-auto px-4 py-8">
         {/* Hero Section */}
-        <section className="mb-12 text-center">
+        <section className="mb-12 text-center flex ">
           <h1 className="text-4xl md:text-5xl font-bold text-primary mb-4">
             AvtoServis Online
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8 text-left">
            Avtomobil qismlari va xizmatlari bo'yicha ishonchli hamkoringiz. Sifat kafolatlangan, narxlar sizga yoqadi.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
+          {/* <div className="flex flex-wrap justify-center gap-4">
             {categories.slice(0, 4).map((category) => (
               <Badge
                 key={category.id}
@@ -130,7 +129,7 @@ export const Store = () => {
                 {category.name} ({category.productCount})
               </Badge>
             ))}
-          </div>
+          </div> */}
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

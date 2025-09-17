@@ -1,5 +1,16 @@
-import { toast } from "@/hooks/UseToast"
-import { createContext, useContext, useState, type ReactNode } from "react"
+"use client"
+
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import {
+  getCurrentUser,
+  getCartItemsClient,
+  addToCart,
+  removeFromCart,
+  updateCartItem,
+  clearCartMock,
+  type MockCartItem,
+} from "@/lib/mock-database"
+import { useToast } from "@/hooks/UseToast"
 
 interface CartItem {
   id: string
@@ -17,10 +28,12 @@ interface CartContextType {
   items: CartItem[]
   itemCount: number
   subtotal: number
-  addItem: (productId: string) => void
-  removeItem: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
+  isLoading: boolean
+  addItem: (productId: string) => Promise<void>
+  removeItem: (itemId: string) => Promise<void>
+  updateQuantity: (itemId: string, quantity: number) => Promise<void>
   clearCart: () => void
+  refreshCart: () => Promise<void>
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -37,148 +50,140 @@ interface CartProviderProps {
   children: ReactNode
 }
 
+function mapMockCartItemToCartItem(mockItem: MockCartItem): CartItem {
+  return {
+    id: mockItem.id,
+    name: mockItem.product?.name || "Unknown Product",
+    price: Number(mockItem.product?.price) || 0,
+    quantity: mockItem.quantity,
+    image: mockItem.product?.image_url || "/placeholder.svg?height=300&width=300",
+    brand: mockItem.product?.brand || "Unknown Brand",
+    category: mockItem.product?.categories?.name || "Unknown Category",
+    inStock: mockItem.product?.in_stock || false,
+  }
+}
+
 export function CartProvider({ children }: CartProviderProps) {
   const [items, setItems] = useState<CartItem[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [user, setUser] = useState<any>(null)
+  const { toast } = useToast()
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const currentUser = await getCurrentUser()
+      setUser(currentUser)
+      if (currentUser) {
+        refreshCart()
+      }
+    }
+    checkUser()
+  }, [])
+
+  const refreshCart = async () => {
+    setIsLoading(true)
+    try {
+      const mockItems = await getCartItemsClient()
+      const cartItems = mockItems.map(mapMockCartItemToCartItem)
+      setItems(cartItems)
+    } catch (error) {
+      console.error("Error refreshing cart:", error)
+      toast({
+        title: "Error loading cart",
+        description: "Failed to load your cart items. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
-  const addItem = (productId: string) => {
-    // Mock product data - in a real app, this would come from an API or product context
-    const mockProducts = [
-      {
-        id: "1",
-        name: "Premium Engine Oil 5W-30 Synthetic",
-        price: 45.99,
-        originalPrice: 52.99,
-        image: "/engine-oil-bottle.jpg",
-        brand: "Mobil 1",
-        category: "Engine Oil",
-        inStock: true,
-      },
-      {
-        id: "2",
-        name: "High Performance Brake Pads Set",
-        price: 89.99,
-        image: "/brake-pads-close-up.png",
-        brand: "Brembo",
-        category: "Brake Parts",
-        inStock: true,
-      },
-      {
-        id: "3",
-        name: "Car Battery 12V 70Ah",
-        price: 129.99,
-        originalPrice: 149.99,
-        image: "/placeholder.svg?height=300&width=300",
-        brand: "Bosch",
-        category: "Electrical",
-        inStock: true,
-      },
-      {
-        id: "4",
-        name: "Air Filter High Flow",
-        price: 24.99,
-        image: "/placeholder.svg?height=300&width=300",
-        brand: "K&N",
-        category: "Filters",
-        inStock: true,
-      },
-      {
-        id: "5",
-        name: "Spark Plugs Set of 4",
-        price: 32.99,
-        originalPrice: 39.99,
-        image: "/placeholder.svg?height=300&width=300",
-        brand: "NGK",
-        category: "Ignition",
-        inStock: true,
-      },
-    ]
-
-    const product = mockProducts.find((p) => p.id === productId)
-    if (!product) {
+  const addItem = async (productId: string) => {
+    const currentUser = await getCurrentUser()
+    if (!currentUser) {
       toast({
-        title: "Product not found",
-        description: "The product you're trying to add doesn't exist.",
+        title: "Authentication required",
+        description: "Please sign in to add items to your cart.",
         variant: "destructive",
       })
       return
     }
 
-    if (!product.inStock) {
+    setIsLoading(true)
+    try {
+      await addToCart(productId, 1)
+      await refreshCart()
+
+      const product = items.find((item) => item.id === productId)
       toast({
-        title: "Out of stock",
-        description: "This product is currently out of stock.",
+        title: "Added to cart",
+        description: product ? `${product.name} has been added to your cart.` : "Item added to cart.",
+      })
+    } catch (error) {
+      console.error("Error adding to cart:", error)
+      toast({
+        title: "Error adding to cart",
+        description: "Failed to add item to cart. Please try again.",
         variant: "destructive",
       })
-      return
+    } finally {
+      setIsLoading(false)
     }
-
-    setItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.id === productId)
-
-      if (existingItem) {
-        // Update quantity if item already exists
-        const updatedItems = currentItems.map((item) =>
-          item.id === productId ? { ...item, quantity: item.quantity + 1 } : item,
-        )
-
-        toast({
-          title: "Quantity updated",
-          description: `${product.name} quantity increased to ${existingItem.quantity + 1}`,
-          variant: "success"
-        })
-
-        return updatedItems
-      } else {
-        // Add new item
-        const newItem: CartItem = {
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          originalPrice: product.originalPrice,
-          quantity: 1,
-          image: product.image,
-          brand: product.brand,
-          category: product.category,
-          inStock: product.inStock,
-        }
-
-        toast({
-          title: "Added to cart",
-          description: `${product.name} has been added to your cart.`,
-          variant: "success"
-        })
-
-        return [...currentItems, newItem]
-      }
-    })
   }
 
-  const removeItem = (productId: string) => {
-    setItems((currentItems) => {
-      const item = currentItems.find((item) => item.id === productId)
+  const removeItem = async (itemId: string) => {
+    setIsLoading(true)
+    try {
+      await removeFromCart(itemId)
+
+      const item = items.find((item) => item.id === itemId)
       if (item) {
         toast({
           title: "Removed from cart",
           description: `${item.name} has been removed from your cart.`,
         })
       }
-      return currentItems.filter((item) => item.id !== productId)
-    })
+
+      await refreshCart()
+    } catch (error) {
+      console.error("Error removing from cart:", error)
+      toast({
+        title: "Error removing item",
+        description: "Failed to remove item from cart. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = async (itemId: string, quantity: number) => {
     if (quantity < 1) {
-      removeItem(productId)
+      await removeItem(itemId)
       return
     }
 
-    setItems((currentItems) => currentItems.map((item) => (item.id === productId ? { ...item, quantity } : item)))
+    setIsLoading(true)
+    try {
+      await updateCartItem(itemId, quantity)
+      await refreshCart()
+    } catch (error) {
+      console.error("Error updating quantity:", error)
+      toast({
+        title: "Error updating quantity",
+        description: "Failed to update item quantity. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const clearCart = () => {
+  const clearCart = async () => {
+    await clearCartMock()
     setItems([])
     toast({
       title: "Cart cleared",
@@ -192,10 +197,12 @@ export function CartProvider({ children }: CartProviderProps) {
         items,
         itemCount,
         subtotal,
+        isLoading,
         addItem,
         removeItem,
         updateQuantity,
         clearCart,
+        refreshCart,
       }}
     >
       {children}
