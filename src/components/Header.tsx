@@ -1,4 +1,3 @@
-
 import type React from "react"
 
 import { useState } from "react"
@@ -6,6 +5,8 @@ import { Search, Menu, X, ShoppingCart, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Link } from "react-router-dom"
+import { CartSidebar } from "@/components/CartSidebar" // CartSidebar import qilish
+import { useCart } from "@/contexts/CartContext"
 
 interface HeaderProps {
   onSearch?: (query: string) => void
@@ -14,6 +15,7 @@ interface HeaderProps {
 export function Header({ onSearch }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const { itemCount } = useCart() // Cart ma'lumotlarini olish
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -69,10 +71,18 @@ export function Header({ onSearch }: HeaderProps) {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="hidden md:flex">
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Cart (0)
-            </Button>
+            {/* Desktop Cart Button - CartSidebar bilan */}
+            <CartSidebar>
+              <Button variant="ghost" size="sm" className="hidden md:flex relative">
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Cart ({itemCount})
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {itemCount > 9 ? '9+' : itemCount}
+                  </span>
+                )}
+              </Button>
+            </CartSidebar>
 
             {/* Mobile menu button */}
             <Button variant="ghost" size="sm" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
@@ -90,8 +100,13 @@ export function Header({ onSearch }: HeaderProps) {
               </Link>
             </li>
             <li>
-              <Link to="/shop" className="block py-2 hover:text-primary transition-colors">
-                Shop
+              <Link to="/store" className="block py-2 hover:text-primary transition-colors">
+                Store
+              </Link>
+            </li>
+            <li>
+              <Link to="/services" className="block py-2 hover:text-primary transition-colors">
+                Services
               </Link>
             </li>
             <li>
@@ -120,6 +135,21 @@ export function Header({ onSearch }: HeaderProps) {
               </Link>
             </li>
           </ul>
+
+          {/* Mobile Cart Button */}
+          <div className="md:hidden mt-4 pt-4 border-t border-border">
+            <CartSidebar>
+              <Button variant="outline" size="sm" className="w-full relative">
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Cart ({itemCount})
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {itemCount > 9 ? '9+' : itemCount}
+                  </span>
+                )}
+              </Button>
+            </CartSidebar>
+          </div>
         </nav>
 
         {/* Mobile search */}
