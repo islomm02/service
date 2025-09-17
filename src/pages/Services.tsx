@@ -22,6 +22,9 @@ const Services = () => {
         category: 'all'
     });
 
+    // Categories state
+    const [categories, setCategories] = useState<{id: number, name: string, slug: string}[]>([]);
+
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(6); // 6 items per page
@@ -45,12 +48,28 @@ const Services = () => {
 
     useEffect(() => {
         const fetchService = async () => {
-            const res = await axios.get(`${API}/api/service/`);
-            console.log(res.data.data);
+            try {
+                const res = await axios.get(`${API}/api/service/`);
+                console.log(res.data.data);
 
-            setAllServices(res.data.data);
-            setFiltered(res.data.data);
+                setAllServices(res.data.data);
+                setFiltered(res.data.data);
 
+                // Extract unique categories from services
+                const uniqueCategories = res.data.data.reduce((acc: any[], service: ServiceList) => {
+                    if (service.category && service.category.name) {
+                        const exists = acc.find(cat => cat.id === service.category.id);
+                        if (!exists) {
+                            acc.push(service.category);
+                        }
+                    }
+                    return acc;
+                }, []);
+
+                setCategories(uniqueCategories);
+            } catch (error) {
+                console.error('Error fetching services:', error);
+            }
         };
         fetchService();
 
@@ -63,8 +82,15 @@ const Services = () => {
         if (searchValue.trim() !== "") {
             results = results.filter(item =>
                 item.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-                (item.description && item.description.toLowerCase().includes(searchValue.toLowerCase()))
+                (item.description && item.description.toLowerCase().includes(searchValue.toLowerCase())) ||
+                (item.address && item.address.toLowerCase().includes(searchValue.toLowerCase())) ||
+                (item.category && item.category.name && item.category.name.toLowerCase().includes(searchValue.toLowerCase()))
             );
+        }
+
+        // Apply category filter
+        if (filters.category !== 'all') {
+            results = results.filter(item => item.category && item.category.slug === filters.category);
         }
 
         // Apply rating filter
@@ -208,6 +234,25 @@ const Services = () => {
                         </div>
 
                         <div className="space-y-4">
+                            {/* Category Filter */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Xizmat turi
+                                </label>
+                                <select
+                                    value={filters.category}
+                                    onChange={(e) => handleFilterChange({...filters, category: e.target.value})}
+                                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+                                >
+                                    <option value="all">Barcha turlar</option>
+                                    {categories.map((category) => (
+                                        <option key={category.id} value={category.slug}>
+                                            {category.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
                             {/* Rating Filter */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -253,6 +298,35 @@ const Services = () => {
                                 Filterni tozalash
                             </button>
                         </div>
+                    </div>
+                )}
+
+                {/* Category Filter Chips */}
+                {categories.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-4 px-2">
+                        <button
+                            onClick={() => handleFilterChange({...filters, category: 'all'})}
+                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                                filters.category === 'all'
+                                    ? 'bg-blue-600 text-white shadow-sm'
+                                    : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                            }`}
+                        >
+                            Barchasi
+                        </button>
+                        {categories.map((category) => (
+                            <button
+                                key={category.id}
+                                onClick={() => handleFilterChange({...filters, category: category.slug})}
+                                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                                    filters.category === category.slug
+                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                                }`}
+                            >
+                                {category.name}
+                            </button>
+                        ))}
                     </div>
                 )}
 

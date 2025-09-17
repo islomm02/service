@@ -667,7 +667,7 @@ const ServiceMore = () => {
                     {service.properties.images &&
                     service.properties.images.length > 0 ? (
                         <>
-                            <div className="w-full h-64 overflow-hidden bg-gray-100">
+                            <div className="w-full max-w-4xl mx-auto h-64 sm:h-80 md:h-96 overflow-hidden bg-gray-100 rounded-lg">
                                 <img
                                     src={
                                         service.properties.images[
@@ -675,7 +675,7 @@ const ServiceMore = () => {
                                         ]?.image
                                     }
                                     alt={service.properties.name}
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-contain sm:object-cover"
                                 />
                             </div>
 
@@ -718,11 +718,11 @@ const ServiceMore = () => {
                             )}
                         </>
                     ) : (
-                        <div className="w-full h-64 overflow-hidden bg-gray-100">
+                        <div className="w-full max-w-4xl mx-auto h-64 sm:h-80 md:h-96 overflow-hidden bg-gray-100 rounded-lg">
                             <img
                                 src="https://t4.ftcdn.net/jpg/05/21/93/17/360_F_521931702_TXOHZBa3tLVISome894Zc061ceab4Txm.jpg"
                                 alt={service.properties.name}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain sm:object-cover"
                             />
                         </div>
                     )}

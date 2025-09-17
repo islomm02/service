@@ -7,7 +7,7 @@ import { API } from "../hooks/getApi"
 const ServicesCard = ({ item }: { item: ServiceList }) => {
   const navigate = useNavigate()
   return (
-    <div className="bg-white shadow-sm hover:shadow-md  transition-all duration-300 flex flex-col sm:flex-row justify-between rounded-xl p-3 sm:p-5">
+    <div onClick={() => navigate(`${item.id}`)} className="bg-white cursor-pointer shadow-sm hover:shadow-md  transition-all duration-300 flex flex-col sm:flex-row justify-between rounded-xl p-3 sm:p-5">
       
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 flex-1">
         <img
@@ -45,7 +45,7 @@ const ServicesCard = ({ item }: { item: ServiceList }) => {
 
       
       <button
-        onClick={() => navigate(`${item.id}`)}
+        
         className="flex cursor-pointer items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 transition mt-3 sm:mt-0 sm:ml-4 py-2 sm:py-0"
       >
         Batafsil <ArrowRight size={14} className="sm:w-4 sm:h-4" />
