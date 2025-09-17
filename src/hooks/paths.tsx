@@ -2,7 +2,6 @@ import Home from "../pages/Home";
 import Menu from "../pages/Menu";
 import ServiceMore from "../pages/ServiceMore";
 import Services from "../pages/Services";
-import Settings from "../pages/Settings";
 import NotFound from "../pages/NotFound";
 import { Store } from "@/pages/Store/Store";
 import ProductDetailPage from "@/pages/Store/ProductDetailPage";
@@ -26,11 +25,6 @@ export const RoutesList = [
     id: 1,
     path: paths.home,
     element: <Home />,
-  },
-  {
-    id: 2,
-    path: paths.setting,
-    element: <Settings />,
   },
   {
     id: 3,
