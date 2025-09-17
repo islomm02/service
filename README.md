@@ -1,3 +1,5 @@
+# E-commerce web application for the automobile online
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
@@ -68,3 +70,8 @@ export default tseslint.config([
 ])
 ```
 # avto_service_frontend
+
+## Language Support
+
+- Uzbek (O'zbek tili): Ha, biz o'zbek tilida gaplasha olamiz. Agar xohlasangiz, README yoki ilova matnlarini ham o'zbek tilida taqdim eta olamiz.
+- English: Yes, we can communicate in Uzbek. We can also provide README or app content in Uzbek if needed.
