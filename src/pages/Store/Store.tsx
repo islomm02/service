@@ -119,8 +119,7 @@ export const Store = () => {
             AvtoServis Online
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Your trusted partner for automotive parts and services. Quality
-            guaranteed, prices you'll love.
+           Avtomobil qismlari va xizmatlari bo'yicha ishonchli hamkoringiz. Sifat kafolatlangan, narxlar sizga yoqadi.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             {categories.slice(0, 4).map((category) => (
@@ -140,7 +139,7 @@ export const Store = () => {
             className={`lg:col-span-1 ${
               showFilters ? "block" : "hidden lg:block"
             }`}>
-            <div className="space-y-6">
+            <div className="space-y-6 mt-16">
               <CategoryFilter
                 categories={categories}
                 brands={brands}
@@ -163,12 +162,12 @@ export const Store = () => {
                   <Settings2 className="w-4 h-4 mr-2" />
                   Filters
                 </Button>
-
-                <p className="text-sm text-muted-foreground">
+{/* this showing filter numbers */}
+                {/* <p className="text-sm text-muted-foreground">
                   Showing {filteredProducts.length} of {products.length}{" "}
                   products
                   {searchQuery && <span> for "{searchQuery}"</span>}
-                </p>
+                </p> */}
               </div>
 
               <div className="flex items-center gap-2">
@@ -255,7 +254,7 @@ export const Store = () => {
         <div className="w-full md:w-1/2">
           <PaymentMethods methods={shopInfo.paymentMethods} />
           {/* Features Section */}
-          <section className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <section className="mt-16 grid grid-cols-2 gap-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">

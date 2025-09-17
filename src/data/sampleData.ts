@@ -7,7 +7,7 @@ export const categories: Category[] = [
     slug: "spare-parts",
     description: "High-quality automotive spare parts",
     image: "/CarImage/automotive-spare-parts.jpg",
-    productCount: 156,
+    productCount: 15,
   },
   {
     id: "2",
@@ -15,7 +15,7 @@ export const categories: Category[] = [
     slug: "oil",
     description: "Engine oils and lubricants",
     image: "/CarImage/engine-oil-bottles.jpg",
-    productCount: 89,
+    productCount: 8,
   },
   {
     id: "3",
@@ -23,7 +23,7 @@ export const categories: Category[] = [
     slug: "batteries",
     description: "Car batteries and electrical components",
     image: "/CarImage/car-battery.png",
-    productCount: 45,
+    productCount: 4,
   },
   {
     id: "4",
@@ -31,7 +31,7 @@ export const categories: Category[] = [
     slug: "tires",
     description: "Premium tires for all vehicle types",
     image: "/CarImage/car-tires-stack.jpg",
-    productCount: 78,
+    productCount: 7,
   },
   {
     id: "5",
@@ -39,7 +39,7 @@ export const categories: Category[] = [
     slug: "filters",
     description: "Air, oil, and fuel filters",
     image: "/CarImage/automotive-filters.jpg",
-    productCount: 92,
+    productCount: 9,
   },
 ]
 
