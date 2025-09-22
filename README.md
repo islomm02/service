@@ -76,3 +76,4 @@ export default tseslint.config([
 - Uzbek (O'zbek tili): Ha, biz o'zbek tilida gaplasha olamiz. Agar xohlasangiz, README yoki ilova matnlarini ham o'zbek tilida taqdim eta olamiz.
 - English: Yes, we can communicate in Uzbek. We can also provide README or app content in Uzbek if needed.
 # service
+# service
