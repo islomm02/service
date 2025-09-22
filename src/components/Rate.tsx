@@ -46,7 +46,7 @@ export default function Rate({
 
   const value = propValue !== undefined ? propValue : internalValue;
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number | null) => {
+  const handleChange = (_event: React.SyntheticEvent, newValue: number | null) => {
     if (onChange) {
       onChange(newValue);
     } else {
@@ -64,7 +64,7 @@ export default function Rate({
         readOnly={readOnly}
         getLabelText={(value) => getLabelText(value, labels)}
         onChange={handleChange}
-        onChangeActive={(event, newHover) => {
+        onChangeActive={(_event, newHover) => {
           setHover(newHover);
         }}
         emptyIcon={<StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />}

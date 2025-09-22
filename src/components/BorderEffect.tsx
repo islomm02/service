@@ -1,4 +1,4 @@
-import React, { type ElementType,type ReactNode } from "react";
+import { type ElementType,type ReactNode } from "react";
 import clsx from "clsx";
 
 type StarBorderProps = {

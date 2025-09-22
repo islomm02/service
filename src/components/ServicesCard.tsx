@@ -1,13 +1,13 @@
 import { ArrowRight, MapPin, MessageCircleMore } from "lucide-react"
 import Rate from "./Rate"
 import { useNavigate } from "react-router-dom"
-import type { Service, ServiceList } from "../types"
+import type {  ServiceList } from "../types"
 import { API } from "../hooks/getApi"
 
 const ServicesCard = ({ item }: { item: ServiceList }) => {
   const navigate = useNavigate()
   return (
-    <div onClick={() => navigate(`${item.id}`)} className="bg-white cursor-pointer shadow-sm hover:shadow-md  transition-all duration-300 flex flex-col sm:flex-row justify-between rounded-xl p-3 sm:p-5">
+    <div onClick={() => navigate(`/services/${item.id}`)} className="bg-white z-150 cursor-pointer shadow-sm hover:shadow-md  transition-all duration-300 flex flex-col sm:flex-row justify-between rounded-xl p-3 sm:p-5">
       
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 flex-1">
         <img

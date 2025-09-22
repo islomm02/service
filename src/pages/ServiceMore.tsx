@@ -804,10 +804,10 @@ const ServiceMore = () => {
                                 <Phone className="mr-2 w-5 h-5 " />
                                 Qo'ng'iroq qilish
                             </a>
-                            <button className="bg-gray-100 text-gray-700 gap-1 sm:gap-3 text-[14px] px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-gray-200 transition-colors">
-                                <TelegramIcon className="w-4 h-4" />
+                            <a href={service.properties.telegram} target="__blank" className="bg-gray-100 text-gray-700 gap-1 sm:gap-3 text-[14px] px-4 py-3 rounded-xl font-semibold flex items-center justify-center hover:bg-gray-200 transition-colors">
+                                 <TelegramIcon className="w-4 h-4" />
                                 Telegram
-                            </button>
+                            </a>
                             {!route ? (
                                 <button
                                     onClick={createRoute}
@@ -1062,26 +1062,22 @@ const ServiceMore = () => {
                             Xizmatlar
                         </h3>
                         <div className="space-y-3">
-                            {[
-                                "Diagnostika",
-                                "Dvigatel ta'mirlash",
-                                "Tormoz tizimi",
-                                "Elektr tizimlari",
-                                "Konditsioner",
-                                "Texnik ko'rik",
-                            ].map((service, index) => (
+                            
+                            {service.properties.extra_services.length > 0 ?  service.properties.extra_services.map((service, index) => (
                                 <div
                                     key={index}
                                     className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
                                 >
-                                    <span className="text-gray-700">
-                                        {service}
+                                    <span className="text-gray-700 capitalize">
+                                        {service.name}
                                     </span>
                                     <span className="text-gray-500 text-sm">
                                         Mavjud
                                     </span>
                                 </div>
-                            ))}
+                            )) : <div className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                                        <h2>Xizmatlar hali mavjud emas.</h2>
+                                </div> }
                         </div>
                     </div>
 

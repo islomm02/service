@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useLanguage } from "../contexts/LanguageContext";
 import { YMaps, Map, Placemark } from "react-yandex-maps";
 import {
     BookX,
@@ -19,6 +20,8 @@ import { API, YANDEX_API } from "../hooks/getApi";
 
 const Home = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { t } = useLanguage();
     const mapRef = useRef<any>(null);
     const [coords, setCoords] = useState<number[]>([]);
     const [mapCenter, setMapCenter] = useState<[number, number]>([
@@ -30,15 +33,14 @@ const Home = () => {
     const [filtered, setFiltered] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
     const [locations2, setLocations2] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
     const [allServices, setAllServices] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
-    const [shopData, setShopData] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
+    const [_shopData, _setShopData] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
 
     // New states for enhanced functionality
-    const [searchHistory, setSearchHistory] = useState<string[]>([]);
-    const [showSearchHistory, setShowSearchHistory] = useState(false);
     const [activeFilter, setActiveFilter] = useState<'all' | 'services' | 'shop'>('all');
     const [nearestItems, setNearestItems] = useState<(ServiceList & { calculatedDistance?: number | null })[]>([]);
     const [showNearestList, setShowNearestList] = useState(false);
     const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+    const [showRadarAnimation, setShowRadarAnimation] = useState(false);
 
     const [isMobile, setIsMobile] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
@@ -74,13 +76,6 @@ const Home = () => {
     };
 
 
-    // Load search history from localStorage
-    useEffect(() => {
-        const savedHistory = localStorage.getItem('searchHistory');
-        if (savedHistory) {
-            setSearchHistory(JSON.parse(savedHistory));
-        }
-    }, []);
 
     // Distance calculation function
     const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
@@ -144,6 +139,26 @@ const Home = () => {
         };
     }, []);
 
+    // Handle navigation state from Services page
+    useEffect(() => {
+        if (location.state?.nearestServices && location.state?.userLocation) {
+            const { nearestServices, userLocation: navUserLocation } = location.state;
+            setFiltered(nearestServices);
+            setUserLocation(navUserLocation);
+            setMapCenter([navUserLocation.lat, navUserLocation.lon]);
+            setCoords([navUserLocation.lat, navUserLocation.lon]);
+
+            // Show radar animation
+            setShowRadarAnimation(true);
+            setTimeout(() => {
+                setShowRadarAnimation(false);
+            }, 3000); // Show for 3 seconds
+
+            // Clear the navigation state
+            window.history.replaceState({}, document.title);
+        }
+    }, [location.state]);
+
     useEffect(() => {
         const results = applyFilters();
         setFiltered(results);
@@ -199,24 +214,12 @@ const Home = () => {
         return results;
     };
 
-    const addToSearchHistory = (searchTerm: string) => {
-        if (searchTerm.trim() === '') return;
-
-        const newHistory = [searchTerm, ...searchHistory.filter(term => term !== searchTerm)].slice(0, 5);
-        setSearchHistory(newHistory);
-        localStorage.setItem('searchHistory', JSON.stringify(newHistory));
-    };
 
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setSearch(value);
         setLoading(true);
 
-        if (value.trim() !== '') {
-            setShowSearchHistory(true);
-        } else {
-            setShowSearchHistory(false);
-        }
 
         const results = applyFilters(value);
         setFiltered(results);
@@ -225,9 +228,7 @@ const Home = () => {
     };
 
     const handleSearchSubmit = (searchTerm: string) => {
-        addToSearchHistory(searchTerm);
         setSearch(searchTerm);
-        setShowSearchHistory(false);
         const results = applyFilters(searchTerm);
         setFiltered(results);
     };
@@ -284,15 +285,10 @@ const Home = () => {
                             value={search}
                             type="text"
                             className="w-full p-3 pl-10 pr-12 rounded-lg border border-gray-200 outline-none shadow-sm focus:ring-2 focus:ring-blue-400"
-                            placeholder="Qidirish..."
+                            placeholder={t('common.search')}
                             onKeyPress={(e) => {
                                 if (e.key === 'Enter') {
                                     handleSearchSubmit(search);
-                                }
-                            }}
-                            onFocus={() => {
-                                if (searchHistory.length > 0) {
-                                    setShowSearchHistory(true);
                                 }
                             }}
                         />
@@ -302,7 +298,6 @@ const Home = () => {
                             <button
                                 onClick={() => {
                                     setSearch("");
-                                    setShowSearchHistory(false);
                                     setFiltered(allServices);
                                 }}
                                 className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600"
@@ -312,32 +307,6 @@ const Home = () => {
                         )}
                     </div>
 
-                    {/* Search History */}
-                    {showSearchHistory && searchHistory.length > 0 && (
-                        <div className="mt-2 bg-white rounded-lg border border-gray-100 shadow-sm">
-                            <div className="p-2">
-                                <div className="flex justify-between items-center mb-2">
-                                    <span className="text-sm font-medium text-gray-600">So'nggi qidiruvlar</span>
-                                    <button
-                                        onClick={() => setShowSearchHistory(false)}
-                                        className="text-gray-400 hover:text-gray-600"
-                                    >
-                                        <X size={16} />
-                                    </button>
-                                </div>
-                                {searchHistory.map((term, index) => (
-                                    <button
-                                        key={index}
-                                        onClick={() => handleSearchSubmit(term)}
-                                        className="w-full text-left p-2 hover:bg-gray-50 rounded text-sm text-gray-700 flex items-center gap-2"
-                                    >
-                                        <Search size={14} className="text-gray-400" />
-                                        {term}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
 
                     {/* Filter Tabs */}
                     <div className="flex gap-2 mt-3">
@@ -349,7 +318,7 @@ const Home = () => {
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                         >
-                            Barchasi
+                            {t('common.all')}
                         </button>
                         <button
                             onClick={() => handleFilterChange('services')}
@@ -359,15 +328,15 @@ const Home = () => {
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                         >
-                            Servislar
+                            {t('common.services')}
                         </button>
                         <button
                             disabled
                             className="px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-400 cursor-not-allowed relative"
                         >
-                            Do'kon
+                            {t('common.shops')}
                             <span className="absolute -top-2 -right-2 bg-orange-500 text-white text-xs px-1 py-0.5 rounded-full">
-                                Tez kunda
+                                {t('home.comingSoon')}
                             </span>
                         </button>
                         <button
@@ -403,7 +372,7 @@ const Home = () => {
             {showFilter && (
                 <div className="absolute top-36 left-2 right-2 bg-white rounded-xl shadow-lg border border-gray-200 z-30 p-4">
                     <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-semibold text-lg">Filterlash</h3>
+                        <h3 className="font-semibold text-lg">{t('common.filter')}</h3>
                         <button
                             onClick={() => setShowFilter(false)}
                             className="text-gray-500 hover:text-gray-700"
@@ -416,7 +385,7 @@ const Home = () => {
                         {/* Rating Filter */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Minimal reyting
+                                {t('services.minRating')}
                             </label>
                             <select
                                 value={filters.rating}
@@ -428,7 +397,7 @@ const Home = () => {
                                 }
                                 className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                             >
-                                <option value={0}>Barchasi</option>
+                                <option value={0}>{t('services.allRatings')}</option>
                                 <option value={4.5}>4.5+ yulduz</option>
                                 <option value={4}>4+ yulduz</option>
                                 <option value={3.5}>3.5+ yulduz</option>
@@ -439,7 +408,7 @@ const Home = () => {
                         {/* Service Filter */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Xizmatlar
+                                {t('services.serviceType')}
                             </label>
                             <select
                                 value={filters.service}
@@ -451,7 +420,7 @@ const Home = () => {
                                 }
                                 className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                             >
-                                <option value="all">Barcha xizmatlar</option>
+                                <option value="all">{t('services.allTypes')}</option>
                                 <option value="avtomobil ta'mirlash">Avtomobil ta'mirlash</option>
                                 <option value="shina">Shina yamash va almashtirish</option>
                                 <option value="yuvish">Avtomobil yuvish</option>
@@ -465,7 +434,7 @@ const Home = () => {
                         {/* Sort By Filter */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Saralash
+                                {t('services.sortBy')}
                             </label>
                             <select
                                 value={filters.sortBy}
@@ -477,10 +446,10 @@ const Home = () => {
                                 }
                                 className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                             >
-                                <option value="name">Nom bo'yicha</option>
-                                <option value="rating">Reyting bo'yicha</option>
+                                <option value="name">{t('services.byName')}</option>
+                                <option value="rating">{t('services.byRating')}</option>
                                 <option value="comments">
-                                    Sharhlar soni bo'yicha
+                                    {t('services.byComments')}
                                 </option>
                             </select>
                         </div>
@@ -497,7 +466,7 @@ const Home = () => {
                             }}
                             className="w-full mt-3 py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                         >
-                            Filterni tozalash
+                            {t('services.clearFilter')}
                         </button>
                     </div>
                 </div>
@@ -513,10 +482,10 @@ const Home = () => {
                     ) : filtered.length === 0 ? (
                         <div className="p-4 flex flex-col justify-center items-center text-gray-600">
                             <BookX size={24} />
-                            <h2 className="mt-2">Ma'lumot topilmadi</h2>
+                            <h2 className="mt-2">{t('common.noData')}</h2>
                         </div>
                     ) : (
-                        <div className="overflow-y-auto space-y-2 max-h-[400px] p-2">
+                        <div className="overflow-y-auto z-50 space-y-2 max-h-[400px] p-2">
                             <div className="space-y-2">
                                 {filtered.map((item, idx) => (
                                     <div key={idx} className="w-full">
@@ -540,7 +509,7 @@ const Home = () => {
                         <div className="p-4 border-b border-gray-100">
                             <div className="flex justify-between items-center">
                                 <h3 className="font-semibold text-lg">
-                                    Eng yaqin {activeFilter === 'services' ? 'servislar' : 'do\'konlar'}
+                                    {t('home.nearest')} {activeFilter === 'services' ? t('common.services').toLowerCase() : t('common.shops').toLowerCase()}
                                 </h3>
                                 <button
                                     onClick={() => setShowNearestList(false)}
@@ -551,7 +520,7 @@ const Home = () => {
                             </div>
                         </div>
                         <div className="overflow-y-auto max-h-48">
-                            {nearestItems.map((item, index) => (
+                            {nearestItems.map((item, _index) => (
                                 <div
                                     key={item.id}
                                     onClick={() => navigate(`/services/${item.id}`)}
@@ -576,6 +545,42 @@ const Home = () => {
                                     </div>
                                 </div>
                             ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Radar Animation Overlay */}
+            {showRadarAnimation && userLocation && (
+                <div className="absolute top-0 bottom-0 left-0 right-0 z-40 pointer-events-none">
+                    <div className="w-full h-full flex items-center justify-center">
+                        <div className="relative">
+                            {/* Radar circles */}
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-32 h-32 border-2 border-red-500 rounded-full animate-ping opacity-75"></div>
+                            </div>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-48 h-48 border-2 border-red-400 rounded-full animate-ping opacity-50" style={{animationDelay: '0.5s'}}></div>
+                            </div>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-64 h-64 border-2 border-red-300 rounded-full animate-ping opacity-25" style={{animationDelay: '1s'}}></div>
+                            </div>
+
+                            {/* Center radar icon */}
+                            <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center animate-pulse">
+                                <Radar size={32} className="text-white" />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Radar scanning text */}
+                    <div className="absolute bottom-32 left-0 right-0 text-center">
+                        <div className="bg-black/80 text-white px-6 py-3 rounded-full mx-auto inline-block backdrop-blur-sm">
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                                <span className="text-sm font-medium">{t('services.searchingNearby')}</span>
+                                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" style={{animationDelay: '0.5s'}}></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -615,9 +620,9 @@ const Home = () => {
                                 }}
                                 geometry={coords}
                                 properties={{
-                                    hintContent: "Sizning joylashuvingiz",
+                                    hintContent: t('home.yourLocation'),
                                     balloonContent:
-                                        "<strong>Bu yerda siz turibsiz</strong>",
+                                        `<strong>${t('home.hereYouAre')}</strong>`,
                                 }}
                             />
                         )}
@@ -700,7 +705,7 @@ const Home = () => {
                         <span style="
                           font-size: 13px;
                           color: #6b7280;
-                        ">(${location.review_count} ta sharh)</span>
+                        ">(${location.review_count} ${t('home.reviews')})</span>
                       </div>
                       <button
                         data-service-detail="${location.id}"
@@ -721,7 +726,7 @@ const Home = () => {
                         onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(59, 130, 246, 0.4)';"
                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(59, 130, 246, 0.3)';"
                       >
-                        Batafsil ko'rish →
+                        ${t('home.viewDetails')} →
                       </button>
                       <button
                         data-service-route="${location.id}"
@@ -746,7 +751,7 @@ const Home = () => {
                         onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(34, 197, 94, 0.4)';"
                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(34, 197, 94, 0.3)';"
                       >
-                        Marshrut yaratish
+                        ${t('home.createRoute')}
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                       </button>
                     </div>

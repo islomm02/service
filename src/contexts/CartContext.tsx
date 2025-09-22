@@ -66,7 +66,7 @@ function mapMockCartItemToCartItem(mockItem: MockCartItem): CartItem {
 export function CartProvider({ children }: CartProviderProps) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
-  const [user, setUser] = useState<any>(null)
+  const [_user, setUser] = useState<any>(null)
   const { toast } = useToast()
 
   useEffect(() => {

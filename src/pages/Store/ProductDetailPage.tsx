@@ -18,7 +18,7 @@ export default function ProductDetailPage() {
   const productId = params.id as string
 
   const [quantity, setQuantity] = useState(1)
-  const [selectedVariant, setSelectedVariant] = useState("")
+  const [selectedVariant, _setSelectedVariant] = useState("")
 
   // Find the current product
   const product = products.find((p) => p.id === productId)

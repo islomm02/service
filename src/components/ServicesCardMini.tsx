@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, MessageCircleMore } from "lucide-react"
+import { ArrowRight, MessageCircleMore } from "lucide-react"
 import Rate from "./Rate"
 import { useNavigate } from "react-router-dom"
 

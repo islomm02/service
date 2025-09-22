@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import type { Category, FilterOptions } from "@/types"
-import { Slider } from "@radix-ui/react-slider"
+import { Slider } from "@/components/ui/slider"
 
 interface CategoryFilterProps {
   categories: Category[]

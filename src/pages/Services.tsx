@@ -1,21 +1,30 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Footer from "../module/footer";
-import { Search, SlidersHorizontal, Radar, X } from "lucide-react";
+import { Search, SlidersHorizontal, Radar, X, Settings } from "lucide-react";
 
 import ServicesCard from "../components/ServicesCard";
 import ServicesCardMini from "../components/ServicesCardMini";
-import type { Service, ServiceList } from "../types";
+import LanguageSettings from "../components/LanguageSettings";
+import type {  ServiceList } from "../types";
 import axios from "axios";
 import { API } from "../hooks/getApi";
+import { useLanguage } from "../contexts/LanguageContext";
 
 
 const Services = () => {
+    const navigate = useNavigate();
+    const { t } = useLanguage();
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(false);
     const [allServices, setAllServices] = useState<ServiceList[]>([]);
     const [filtered, setFiltered] = useState<ServiceList[]>([]);
     const [isMobile, setIsMobile] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
+    const [showNoServiceModal, setShowNoServiceModal] = useState(false);
+    const [showLanguageSettings, setShowLanguageSettings] = useState(false);
+    const [userLocation, setUserLocation] = useState<{lat: number, lon: number} | null>(null);
+    const [locationLoading, setLocationLoading] = useState(false);
     const [filters, setFilters] = useState({
         rating: 0,
         sortBy: 'name',
@@ -49,6 +58,8 @@ const Services = () => {
     useEffect(() => {
         const fetchService = async () => {
             try {
+                
+                
                 const res = await axios.get(`${API}/api/service/`);
                 console.log(res.data.data);
 
@@ -74,6 +85,72 @@ const Services = () => {
         fetchService();
 
     }, []);
+
+
+    const getCurrentLocation = (): Promise<{lat: number, lon: number}> => {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) {
+                reject(new Error('Geolocation is not supported by this browser.'));
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    resolve({ lat: latitude, lon: longitude });
+                },
+                (error) => {
+                    reject(error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 300000 // 5 minutes
+                }
+            );
+        });
+    };
+
+    const handleNearest = async () => {
+        setLocationLoading(true);
+
+        try {
+            let coordinates = userLocation;
+
+            if (!coordinates) {
+                coordinates = await getCurrentLocation();
+                setUserLocation(coordinates);
+            }
+
+            const distances = [5000, 10000, 15000];
+            let foundServices = false;
+
+            for (const distance of distances) {
+                try {
+                    const res = await axios.get(`${API}/api/service/nearest/?lat=${45.450229}&lon=${64.164159}&distance=${distance}`);
+
+                    if (res.data.data.length > 0) {
+                        setFiltered(res.data.data);
+                        foundServices = true;
+                        // Navigate to home page and pass the services data
+                        navigate('/', { state: { nearestServices: res.data.data, userLocation: coordinates } });
+                        break;
+                    }
+                } catch (apiError) {
+                    console.log(`Error fetching services with distance ${distance}:`, apiError);
+                }
+            }
+
+            if (!foundServices) {
+                setShowNoServiceModal(true);
+            }
+        } catch (error) {
+            console.log(error);
+            setShowNoServiceModal(true);
+        } finally {
+            setLocationLoading(false);
+        }
+    }
 
     const applyFilters = (searchValue: string = search) => {
         let results = [...allServices];
@@ -177,7 +254,7 @@ const Services = () => {
                             value={search}
                             type="text"
                             className="w-full p-3 pl-12 pr-20 md:pr-24 bg-white rounded-[20px] border-0 outline-none text-sm"
-                            placeholder="Qidirish..."
+                            placeholder={t('common.search')}
                         />
                         
                         {/* Clear Button */}
@@ -197,10 +274,26 @@ const Services = () => {
                         >
                             <SlidersHorizontal size={18} />
                         </button>
-                        
+
                         {/* Nearest Service Icon */}
-                        <button className="absolute right-3 text-red-600 hover:text-red-700 transition-colors z-10">
-                            <Radar size={18} />
+                        <button
+                            onClick={handleNearest}
+                            disabled={locationLoading}
+                            className="absolute cursor-pointer right-12 text-red-600 hover:text-red-700 transition-colors z-10 disabled:opacity-50"
+                        >
+                            {locationLoading ? (
+                                <div className="animate-spin rounded-full h-[18px] w-[18px] border-b-2 border-red-600"></div>
+                            ) : (
+                                <Radar size={18} />
+                            )}
+                        </button>
+
+                        {/* Settings Icon */}
+                        <button
+                            onClick={() => setShowLanguageSettings(true)}
+                            className="absolute cursor-pointer right-3 text-gray-600 hover:text-gray-700 transition-colors z-10"
+                        >
+                            <Settings size={18} />
                         </button>
                     </div>
                     
@@ -211,11 +304,26 @@ const Services = () => {
                             className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition-colors text-sm"
                         >
                             <SlidersHorizontal size={16} />
-                            Filterlash
+                            {t('common.filter')}
                         </button>
-                        <button className="flex items-center gap-2 px-4 py-2 border border-red-300 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm">
-                            <Radar size={16} />
-                            Eng yaqin servis
+                        <button
+                            onClick={handleNearest}
+                            disabled={locationLoading}
+                            className="flex cursor-pointer items-center gap-2 px-4 py-2 border border-red-300 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm disabled:opacity-50"
+                        >
+                            {locationLoading ? (
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
+                            ) : (
+                                <Radar size={16} />
+                            )}
+                            {t('common.nearestService')}
+                        </button>
+                        <button
+                            onClick={() => setShowLanguageSettings(true)}
+                            className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition-colors text-sm"
+                        >
+                            <Settings size={16} />
+                            {t('common.settings')}
                         </button>
                     </div>
                 </div>
@@ -224,7 +332,7 @@ const Services = () => {
                 {showFilter && (
                     <div className="absolute top-20 left-4 right-4 bg-white rounded-xl shadow-lg border border-gray-200 z-20 p-4 max-w-lg mx-auto">
                         <div className="flex justify-between items-center mb-4">
-                            <h3 className="font-semibold text-lg">Filterlash</h3>
+                            <h3 className="font-semibold text-lg">{t('common.filter')}</h3>
                             <button
                                 onClick={() => setShowFilter(false)}
                                 className="text-gray-500 hover:text-gray-700"
@@ -237,14 +345,14 @@ const Services = () => {
                             {/* Category Filter */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Xizmat turi
+                                    {t('services.serviceType')}
                                 </label>
                                 <select
                                     value={filters.category}
                                     onChange={(e) => handleFilterChange({...filters, category: e.target.value})}
                                     className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                                 >
-                                    <option value="all">Barcha turlar</option>
+                                    <option value="all">{t('services.allTypes')}</option>
                                     {categories.map((category) => (
                                         <option key={category.id} value={category.slug}>
                                             {category.name}
@@ -256,14 +364,14 @@ const Services = () => {
                             {/* Rating Filter */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Minimal reyting
+                                    {t('services.minRating')}
                                 </label>
                                 <select
                                     value={filters.rating}
                                     onChange={(e) => handleFilterChange({...filters, rating: parseFloat(e.target.value)})}
                                     className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                                 >
-                                    <option value={0}>Barchasi</option>
+                                    <option value={0}>{t('services.allRatings')}</option>
                                     <option value={4.5}>4.5+ yulduz</option>
                                     <option value={4}>4+ yulduz</option>
                                     <option value={3.5}>3.5+ yulduz</option>
@@ -274,16 +382,16 @@ const Services = () => {
                             {/* Sort By Filter */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Saralash
+                                    {t('services.sortBy')}
                                 </label>
                                 <select
                                     value={filters.sortBy}
                                     onChange={(e) => handleFilterChange({...filters, sortBy: e.target.value})}
                                     className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
                                 >
-                                    <option value="name">Nom bo'yicha</option>
-                                    <option value="rating">Reyting bo'yicha</option>
-                                    <option value="comments">Sharhlar soni bo'yicha</option>
+                                    <option value="name">{t('services.byName')}</option>
+                                    <option value="rating">{t('services.byRating')}</option>
+                                    <option value="comments">{t('services.byComments')}</option>
                                 </select>
                             </div>
 
@@ -295,7 +403,7 @@ const Services = () => {
                                 }}
                                 className="w-full py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                             >
-                                Filterni tozalash
+                                {t('services.clearFilter')}
                             </button>
                         </div>
                     </div>
@@ -312,7 +420,7 @@ const Services = () => {
                                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                             }`}
                         >
-                            Barchasi
+                            {t('common.all')}
                         </button>
                         {categories.map((category) => (
                             <button
@@ -327,6 +435,31 @@ const Services = () => {
                                 {category.name}
                             </button>
                         ))}
+                    </div>
+                )}
+
+                {/* No Service Modal */}
+                {showNoServiceModal && (
+                    <div className="fixed inset-0 bg-black/20 backdrop-blur-md bg-opacity-50 flex items-center justify-center z-50 p-4">
+                        <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 mx-4">
+                            <div className="text-center">
+                                <div className="mb-4">
+                                    <Radar size={48} className="mx-auto text-red-500" />
+                                </div>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                    {t('services.noServiceFound')}
+                                </h3>
+                                <p className="text-gray-600 text-sm mb-6">
+                                    {t('services.noServiceMessage')}
+                                </p>
+                                <button
+                                    onClick={() => setShowNoServiceModal(false)}
+                                    className="w-full py-2 px-4 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+                                >
+                                    {t('common.close')}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 )}
 
@@ -361,7 +494,7 @@ const Services = () => {
                                                 : 'bg-white text-gray-700 hover:bg-gray-50 shadow-sm'
                                         }`}
                                     >
-                                        Oldingi
+                                        {t('common.previous')}
                                     </button>
 
                                     {/* Page Numbers */}
@@ -407,25 +540,32 @@ const Services = () => {
                                                 : 'bg-white text-gray-700 hover:bg-gray-50 shadow-sm'
                                         }`}
                                     >
-                                        Keyingi
+                                        {t('common.next')}
                                     </button>
                                 </div>
                             )}
 
                             {/* Results Info */}
                             <div className="text-center text-sm text-gray-500 mt-2 mb-4">
-                                {filtered.length} tadan {startIndex + 1}-{Math.min(endIndex, filtered.length)} ko'rsatilmoqda
+                                {filtered.length} {t('common.results')} {startIndex + 1}-{Math.min(endIndex, filtered.length)} {t('common.showing')}
                             </div>
                         </>
                     ) : (
                         <div className="flex flex-col justify-center items-center py-8 text-gray-600">
                             <Search size={48} className="mb-4 text-gray-400" />
-                            <h2 className="text-lg font-medium">Ma'lumot topilmadi</h2>
-                            <p className="text-sm">Qidiruv shartlarini o'zgartiring</p>
+                            <h2 className="text-lg font-medium">{t('common.noData')}</h2>
+                            <p className="text-sm">{t('common.changeSearchTerms')}</p>
                         </div>
                     )}
                 </div>
             </div>
+
+            {/* Language Settings Modal */}
+            <LanguageSettings
+                isOpen={showLanguageSettings}
+                onClose={() => setShowLanguageSettings(false)}
+            />
+
             <Footer />
         </div>
     );

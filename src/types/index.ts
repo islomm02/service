@@ -85,10 +85,12 @@ export interface Service {
     type: "Feature";
     id: number;
     geometry: {
-        type: "Point";
-        coordinates: [number, number];
+      type: "Point";
+      coordinates: [number, number];
     };
     properties: {
+      telegram?: string
+      extra_services: [{id:number, name: string}]
         name: string;
         description: string;
         address: string;
@@ -139,6 +141,7 @@ export interface ServiceList {
     phone_number: string;
     start_time: string;
     end_time: string;
+    telegram?: string
     working_days: number[];
     category: {
         id: number;
